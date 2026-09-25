@@ -61,6 +61,52 @@ namespace SmartMall.API.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("SmartMall.API.Models.DiningStore", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClosingTime")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Cuisine")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Hotline")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("LogoPath")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int?>("MapNodeId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("OpeningTime")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("ShopId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UnitNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShopId")
+                        .IsUnique();
+
+                    b.ToTable("DiningStores");
+                });
+
             modelBuilder.Entity("SmartMall.API.Models.Facility", b =>
                 {
                     b.Property<int>("Id")
@@ -350,6 +396,17 @@ namespace SmartMall.API.Migrations
                         .IsRequired();
 
                     b.Navigation("MapNode");
+                });
+
+            modelBuilder.Entity("SmartMall.API.Models.DiningStore", b =>
+                {
+                    b.HasOne("SmartMall.API.Models.Shop", "Shop")
+                        .WithOne()
+                        .HasForeignKey("SmartMall.API.Models.DiningStore", "ShopId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Shop");
                 });
 
             modelBuilder.Entity("SmartMall.API.Models.Facility", b =>

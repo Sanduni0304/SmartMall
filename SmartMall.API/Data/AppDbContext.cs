@@ -25,5 +25,26 @@ namespace SmartMall.API.Data
         public DbSet<Promotion> Promotions { get; set; }
         public DbSet<NavigationSession> NavigationSessions { get; set; }
 
+        // Food & Dining
+        public DbSet<DiningStore> DiningStores { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // Food & Dining: Configure one-to-one relationship
+            // between an existing Shop and its DiningStore information.
+            modelBuilder.Entity<DiningStore>()
+                .HasOne(d => d.Shop)
+                .WithOne()
+                .HasForeignKey<DiningStore>(d => d.ShopId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Each Shop can have only one DiningStore record.
+            modelBuilder.Entity<DiningStore>()
+                .HasIndex(d => d.ShopId)
+                .IsUnique();
+        }
+
     }
 }

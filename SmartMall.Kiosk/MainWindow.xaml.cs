@@ -10,7 +10,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Net.Http;
 using System.Net.Http.Json;
-using System.Windows;
+
 
 
 namespace SmartMall.Kiosk
@@ -27,6 +27,14 @@ namespace SmartMall.Kiosk
         {
             FindShopWindow shopWindow = new FindShopWindow();
             shopWindow.Show();
+        }
+
+        // Opens the Food & Dining window when the red
+        // "Food & Dining" button is clicked.
+        private void FoodDiningButton_Click(object sender, RoutedEventArgs e)
+        {
+            FoodDiningWindow foodDiningWindow = new FoodDiningWindow();
+            foodDiningWindow.Show();
         }
     }
 }
