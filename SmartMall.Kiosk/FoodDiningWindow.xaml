@@ -5,8 +5,225 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:SmartMall.Kiosk"
         mc:Ignorable="d"
-        Title="FoodDiningWindow" Height="450" Width="800">
-    <Grid>
-        
+        Title="Food &amp; Dining"
+        Height="700"
+        Width="1100"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid Background="#F3F6FB">
+
+        <!-- ===================================================== -->
+        <!-- Main screen rows                                     -->
+        <!-- ===================================================== -->
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+
+        <!-- ===================================================== -->
+        <!-- Header                                                -->
+        <!-- ===================================================== -->
+
+        <Grid Grid.Row="0"
+              Margin="70,30,70,20">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="200"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="200"/>
+            </Grid.ColumnDefinitions>
+
+
+            <!-- Back button -->
+            <Button Grid.Column="0"
+                    Content="&lt;  Back"
+                    Width="120"
+                    Height="45"
+                    HorizontalAlignment="Left"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Foreground="#1261B5"
+                    FontSize="22"
+                    FontWeight="SemiBold"
+                    Cursor="Hand"/>
+
+
+            <!-- Page title -->
+            <TextBlock Grid.Column="1"
+                       Text="Food &amp; Dining"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       FontSize="34"
+                       FontWeight="Bold"
+                       Foreground="#101D38"/>
+
+        </Grid>
+
+
+        <!-- ===================================================== -->
+        <!-- Search bar                                            -->
+        <!-- ===================================================== -->
+
+        <Border Grid.Row="1"
+                Margin="70,0,70,20"
+                Height="80"
+                Background="White"
+                BorderBrush="#DCE4EF"
+                BorderThickness="1"
+                CornerRadius="40">
+
+            <Grid>
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="65"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="70"/>
+                </Grid.ColumnDefinitions>
+
+
+                <!-- Search icon -->
+                <TextBlock Grid.Column="0"
+                           Text="⌕"
+                           FontSize="42"
+                           Foreground="#8EA0B8"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+
+
+                <!-- Search text -->
+                <TextBox Grid.Column="1"
+                         Text="Search for a restaurant or cuisine..."
+                         FontSize="21"
+                         Foreground="#9AA9BD"
+                         VerticalContentAlignment="Center"
+                         BorderThickness="0"
+                         Background="Transparent"
+                         Padding="5,0"/>
+
+
+                <!-- Menu/filter icon -->
+                <Border Grid.Column="2"
+                        Width="50"
+                        Height="50"
+                        CornerRadius="25"
+                        Background="#F7F9FC"
+                        BorderBrush="#DCE4EF"
+                        BorderThickness="1"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+
+                    <TextBlock Text="☰"
+                               FontSize="25"
+                               Foreground="#17243A"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+
+                </Border>
+
+            </Grid>
+
+        </Border>
+
+
+        <!-- ===================================================== -->
+        <!-- Food category buttons                                 -->
+        <!-- ===================================================== -->
+
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    Margin="70,0,70,25">
+
+            <!-- All -->
+            <Button Content="All"
+                    Width="105"
+                    Height="62"
+                    Margin="0,0,15,0"
+                    Background="#1261C9"
+                    Foreground="White"
+                    BorderThickness="0"
+                    FontSize="18"
+                    FontWeight="SemiBold"
+                    Cursor="Hand"/>
+
+
+            <!-- Restaurants -->
+            <Button Content="Restaurants"
+                    Width="175"
+                    Height="62"
+                    Margin="0,0,15,0"
+                    Background="White"
+                    Foreground="#52627A"
+                    BorderBrush="#DCE4EF"
+                    BorderThickness="1"
+                    FontSize="18"
+                    FontWeight="SemiBold"
+                    Cursor="Hand"/>
+
+
+            <!-- Cafes -->
+            <Button Content="Cafes"
+                    Width="120"
+                    Height="62"
+                    Margin="0,0,15,0"
+                    Background="White"
+                    Foreground="#52627A"
+                    BorderBrush="#DCE4EF"
+                    BorderThickness="1"
+                    FontSize="18"
+                    FontWeight="SemiBold"
+                    Cursor="Hand"/>
+
+
+            <!-- Fast Food -->
+            <Button Content="Fast Food"
+                    Width="155"
+                    Height="62"
+                    Margin="0,0,15,0"
+                    Background="White"
+                    Foreground="#52627A"
+                    BorderBrush="#DCE4EF"
+                    BorderThickness="1"
+                    FontSize="18"
+                    FontWeight="SemiBold"
+                    Cursor="Hand"/>
+
+
+            <!-- Desserts -->
+            <Button Content="Desserts"
+                    Width="145"
+                    Height="62"
+                    Background="White"
+                    Foreground="#52627A"
+                    BorderBrush="#DCE4EF"
+                    BorderThickness="1"
+                    FontSize="18"
+                    FontWeight="SemiBold"
+                    Cursor="Hand"/>
+
+        </StackPanel>
+
+
+        <!-- ===================================================== -->
+        <!-- Restaurant list                                      -->
+        <!-- ===================================================== -->
+
+        <ScrollViewer Grid.Row="3"
+              Margin="70,0,70,30"
+              VerticalScrollBarVisibility="Auto">
+
+            <StackPanel x:Name="RestaurantsPanel">
+
+
+
+
+            </StackPanel>
+
+        </ScrollViewer>
+
     </Grid>
+
 </Window>
