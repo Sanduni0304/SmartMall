@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Net.Http;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -9,17 +10,127 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using System.Net.Http.Json;
 
 namespace SmartMall.Kiosk
 {
-    /// <summary>
-    /// Interaction logic for FindShopWindow.xaml
-    /// </summary>
     public partial class FindShopWindow : Window
     {
+        private List<KioskShopDTO> _allShops = new();
+        private readonly HttpClient _httpClient = new HttpClient { BaseAddress = new Uri("https://localhost:7006/") };
+
         public FindShopWindow()
         {
             InitializeComponent();
+            this.Loaded += FindShopWindow_Loaded;
+            SearchBox.GotFocus += SearchBox_GotFocus;
         }
+
+        private async void FindShopWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var categories = await _httpClient.GetFromJsonAsync<List<KioskCategoryDTO>>("api/Categories") ?? new List<KioskCategoryDTO>();
+                categories.Insert(0, new KioskCategoryDTO { Id = 0, Name = "All" });
+                CategoryList.ItemsSource = categories;
+                CategoryList.SelectedIndex = 0;
+
+                _allShops = await _httpClient.GetFromJsonAsync<List<KioskShopDTO>>("api/Shops") ?? new List<KioskShopDTO>();
+                ShopsList.ItemsSource = _allShops;
+
+                SearchBox.TextChanged += SearchBox_TextChanged;
+                CategoryList.SelectionChanged += CategoryList_SelectionChanged;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Could not connect to API: {ex.Message}", "Connection Error");
+            }
+        }
+
+        // TRIGGER THE FACTORY PATTERN: Opens details when a shop is clicked
+        private void ShopsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (ShopsList.SelectedItem is KioskShopDTO selectedShop)
+            {
+                // Instantiate the details window dynamically
+                Window detailsWindow = WindowFactory.CreateShopDetailsWindow(selectedShop);
+                detailsWindow.Show();
+
+                // Clear the selection so the user can click it again later
+                ShopsList.SelectedItem = null;
+            }
+        }
+
+        private void ApplyFilters()
+        {
+            if (_allShops == null || !IsLoaded) return;
+
+            var searchText = SearchBox.Text?.ToLower() ?? "";
+            if (searchText == "search for a shop or brand...") searchText = "";
+
+            var selectedCategory = CategoryList.SelectedItem as KioskCategoryDTO;
+
+            var filteredList = _allShops.Where(s =>
+                (s.Name != null && s.Name.ToLower().Contains(searchText))
+                &&
+                (selectedCategory == null || selectedCategory.Id == 0 || s.CategoryName == selectedCategory.Name)
+            ).ToList();
+
+            ShopsList.ItemsSource = filteredList;
+        }
+
+        private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            ApplyFilters();
+        }
+
+        private void CategoryList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            ApplyFilters();
+        }
+
+        private void SearchBox_GotFocus(object sender, RoutedEventArgs e)
+        {
+            if (SearchBox.Text == "Search for a shop or brand...")
+            {
+                SearchBox.Text = "";
+                SearchBox.Foreground = new SolidColorBrush(Colors.Black);
+            }
+        }
+
+        private void BackButton_Click(object sender, RoutedEventArgs e)
+        {
+            this.Close();
+        }
+    }
+
+    // THE FACTORY METHOD PATTERN
+    public static class WindowFactory
+    {
+        public static Window CreateShopDetailsWindow(KioskShopDTO shopData)
+        {
+            return new ShopDetailsWindow(shopData);
+        }
+    }
+
+    // DTO Classes with the new detail fields added
+    public class KioskShopDTO
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string ImageUrl { get; set; } = string.Empty;
+        public string CategoryName { get; set; } = string.Empty;
+        public string LocationText { get; set; } = string.Empty;
+
+        // Detailed Info
+        public string OpenTime { get; set; } = string.Empty;
+        public string CloseTime { get; set; } = string.Empty;
+        public string HotlineNumber { get; set; } = string.Empty;
+    }
+
+    public class KioskCategoryDTO
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
     }
 }

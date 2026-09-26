@@ -28,5 +28,7 @@ namespace SmartMall.Kiosk
             FindShopWindow shopWindow = new FindShopWindow();
             shopWindow.Show();
         }
+
+
     }
 }
