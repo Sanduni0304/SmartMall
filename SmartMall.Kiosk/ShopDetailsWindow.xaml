@@ -59,7 +59,14 @@
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
                     <TextBlock Text="📞 Hotline:" FontSize="22" Foreground="#64748B" Width="150"/>
                     <TextBlock Text="{Binding HotlineNumber}" FontSize="22" FontWeight="Bold" Foreground="#0A192F"/>
+                 
                 </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="Description" FontSize="22" FontWeight="Bold" Foreground="#0A192F" Margin="0,25,0,10"/>
+                    <TextBlock Text="{Binding Description}" FontSize="18" Foreground="#64748B" TextWrapping="Wrap" LineHeight="26"/>
+                </StackPanel>
+               
+
             </StackPanel>
 
             <!-- 3. ACTION BUTTON -->

@@ -11,6 +11,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Net.Http.Json;
+using System.Linq;
 
 namespace SmartMall.Kiosk
 {
@@ -30,9 +31,17 @@ namespace SmartMall.Kiosk
         {
             try
             {
-                var categories = await _httpClient.GetFromJsonAsync<List<KioskCategoryDTO>>("api/Categories") ?? new List<KioskCategoryDTO>();
-                categories.Insert(0, new KioskCategoryDTO { Id = 0, Name = "All" });
-                CategoryList.ItemsSource = categories;
+                // 1. Fetch all categories
+                var allCategories = await _httpClient.GetFromJsonAsync<List<KioskCategoryDTO>>("api/Categories") ?? new List<KioskCategoryDTO>();
+
+                // 2. Filter out anything that isn't food
+                var foodCategories = allCategories.Where(c => c.CategoryType == "Shop").ToList();
+
+                // 3. Add the "All" button
+                foodCategories.Insert(0, new KioskCategoryDTO { Id = 0, Name = "All" });
+
+                // 4. Bind the clean list to  UI
+                CategoryList.ItemsSource = foodCategories;
                 CategoryList.SelectedIndex = 0;
 
                 _allShops = await _httpClient.GetFromJsonAsync<List<KioskShopDTO>>("api/Shops") ?? new List<KioskShopDTO>();
@@ -111,7 +120,13 @@ namespace SmartMall.Kiosk
         {
             return new ShopDetailsWindow(shopData);
         }
+        public static Window CreateFoodDiningDetailsWindow(FoodDiningDTO foodData)
+        {
+            return new FoodDiningDetailsWindow(foodData);
+        }
     }
+
+
 
     // DTO Classes with the new detail fields added
     public class KioskShopDTO
@@ -126,11 +141,17 @@ namespace SmartMall.Kiosk
         public string OpenTime { get; set; } = string.Empty;
         public string CloseTime { get; set; } = string.Empty;
         public string HotlineNumber { get; set; } = string.Empty;
+
+        public string Description { get; set; } = string.Empty;
     }
 
     public class KioskCategoryDTO
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
+
+        public string CategoryType { get; set; } = string.Empty;
     }
+
+
 }

@@ -25,5 +25,6 @@ namespace SmartMall.API.Data
         public DbSet<Promotion> Promotions { get; set; }
         public DbSet<NavigationSession> NavigationSessions { get; set; }
 
+        public DbSet<FoodDining> FoodDining { get; set; }
     }
 }

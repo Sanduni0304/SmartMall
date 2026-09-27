@@ -29,6 +29,14 @@ namespace SmartMall.Kiosk
             shopWindow.Show();
         }
 
+        private void FoodDiningButton_Click(object sender, RoutedEventArgs e)
+        {
+            FoodDiningWindow foodWindow = new FoodDiningWindow();
+            foodWindow.Show();
+
+            // If your app normally hides or closes the main menu when opening a module, uncomment this:
+            // this.Close(); 
+        }
 
     }
 }
