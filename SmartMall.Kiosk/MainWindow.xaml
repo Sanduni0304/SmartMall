@@ -91,7 +91,11 @@
                     </Button>
 
                     <!-- Entertainment & Events (Purple) -->
-                    <Button Background="#8B5CF6" BorderThickness="0" Margin="0,0,15,0" Cursor="Hand">
+                    <Button Background="#8B5CF6" 
+        BorderThickness="0" 
+        Margin="0,0,15,0" 
+        Cursor="Hand"
+        Click="EntertainmentButton_Click">
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="🎟️" FontSize="40" HorizontalAlignment="Center" Margin="0,0,0,10"/>
                             <TextBlock Text="Entertainment" FontSize="18" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center"/>

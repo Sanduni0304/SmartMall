@@ -28,5 +28,14 @@ namespace SmartMall.Kiosk
             FindShopWindow shopWindow = new FindShopWindow();
             shopWindow.Show();
         }
+
+        private void EntertainmentButton_Click(object sender, RoutedEventArgs e)
+        {
+            
+            Entertainment entertainmentWindow = new Entertainment();
+            entertainmentWindow.Show();
+
+            
+        }
     }
 }
