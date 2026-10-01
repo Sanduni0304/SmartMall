@@ -81,7 +81,7 @@
                     </Button>
 
                     <!-- Food & Dining (Red) -->
-                    <Button Background="#EF4444" BorderThickness="0" Margin="0,0,15,0" Cursor="Hand">
+                    <Button Click="FoodDiningButton_Click" Background="#EF4444" BorderThickness="0" Margin="0,0,15,0" Cursor="Hand">
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="🍴" FontSize="40" HorizontalAlignment="Center" Margin="0,0,0,10"/>
                             <TextBlock Text="Food" FontSize="18" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center"/>
