@@ -124,6 +124,11 @@ namespace SmartMall.Kiosk
         {
             return new FoodDiningDetailsWindow(foodData);
         }
+
+        public static Window CreateEntertainmentDetailsWindow(KioskEntertainmentDTO data)
+        {
+            return new EntertainmentDetailsWindow(data);
+        }
     }
 
 
