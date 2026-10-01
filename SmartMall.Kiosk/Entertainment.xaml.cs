@@ -1,8 +1,9 @@
-﻿using SmartMall.API;
-using SmartMall.API.Models;
+﻿using SmartMall.API.DTOs;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -12,37 +13,72 @@ namespace SmartMall.Kiosk
 {
     public partial class Entertainment : Window
     {
-        
-        private List<EntertainmentModel> entertainmentData;
+        private List<EntertainmentDTO> entertainmentData = new List<EntertainmentDTO>();
+        private static readonly HttpClient client = new HttpClient();
+        private Button activeButton = null;
 
         public Entertainment()
         {
             InitializeComponent();
-            LoadEntertainment();
+            activeButton = btnAll;
+            LoadEntertainmentFromApi();
         }
 
         // ==========================================
-        // DISPLAY ENTERTAINMENT (FIXED)
+        // 1. API LOAD
         // ==========================================
-        private void DisplayEntertainment(List<EntertainmentModel> list)
+        private async void LoadEntertainmentFromApi()
         {
-            // clear stackpanel
+            try
+            {
+                string apiUrl = "http://localhost:5000/api/Entertainment";
+                var response = await client.GetFromJsonAsync<List<EntertainmentDTO>>(apiUrl);
+
+                if (response != null)
+                {
+                    entertainmentData = response;
+                    DisplayEntertainment(entertainmentData);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Cannot Load Data: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        // ==========================================
+        // 2. DISPLAY CARDS IN UI
+        // ==========================================
+        private void DisplayEntertainment(List<EntertainmentDTO> list)
+        {
             EntertainmentList.Children.Clear();
+
+            if (list == null || !list.Any())
+            {
+                TextBlock emptyMessage = new TextBlock
+                {
+                    Text = "No Categories.",
+                    FontSize = 16,
+                    Foreground = Brushes.Gray,
+                    Margin = new Thickness(0, 30, 0, 0),
+                    HorizontalAlignment = HorizontalAlignment.Center
+                };
+                EntertainmentList.Children.Add(emptyMessage);
+                return;
+            }
 
             foreach (var item in list)
             {
-                
                 Border card = CreateEntertainmentCard(item);
                 EntertainmentList.Children.Add(card);
             }
         }
 
         // ==========================================
-        // CREATE CARD UI & POPUP LOGIC
+        // 3. CREATE CARD ITEM
         // ==========================================
-        private Border CreateEntertainmentCard(EntertainmentModel item)
+        private Border CreateEntertainmentCard(EntertainmentDTO item)
         {
-            // Main Card Outer Border
             Border card = new Border
             {
                 Background = Brushes.White,
@@ -55,11 +91,11 @@ namespace SmartMall.Kiosk
             };
 
             Grid grid = new Grid();
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); // Image Box
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); // Details
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); // Right Arrow
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-            // 1. Placeholder Image/Icon Box
+            // Icon Box
             Border imageBox = new Border
             {
                 Width = 70,
@@ -71,7 +107,7 @@ namespace SmartMall.Kiosk
 
             TextBlock iconText = new TextBlock
             {
-                Text = item.Category?.Name == "Cinema" ? "🎬" : item.Category?.Name == "Activities" ? "🎮" : "🎟️",
+                Text = GetCategoryIcon(item.Category?.Name),
                 FontSize = 30,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
@@ -79,7 +115,7 @@ namespace SmartMall.Kiosk
             imageBox.Child = iconText;
             Grid.SetColumn(imageBox, 0);
 
-            // 2. Info Details
+            // Details Panel
             StackPanel infoPanel = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
 
             TextBlock titleText = new TextBlock
@@ -91,27 +127,31 @@ namespace SmartMall.Kiosk
                 Margin = new Thickness(0, 0, 0, 4)
             };
 
-            TextBlock categoryText = new TextBlock
+            
+            TextBlock descText = new TextBlock
             {
-                Text = item.Category?.Name ?? "General",
+                Text = !string.IsNullOrEmpty(item.Description) ? item.Description : (item.Category?.Name ?? "General"),
                 FontSize = 14,
                 Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#64748B")),
                 Margin = new Thickness(0, 0, 0, 2)
             };
 
+
+            string floorName = item.Floor != null ? item.Floor.Name : (item.FloorId > 0 ? $"Level {item.FloorId}" : "Level N/A");
+
             TextBlock floorText = new TextBlock
             {
-                Text = $"Level {item.Floor?.Level} •",
+                Text = floorName, 
                 FontSize = 14,
                 Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#64748B"))
             };
 
             infoPanel.Children.Add(titleText);
-            infoPanel.Children.Add(categoryText);
+            infoPanel.Children.Add(descText);
             infoPanel.Children.Add(floorText);
             Grid.SetColumn(infoPanel, 1);
 
-            // 3. Right Arrow (>)
+            // Arrow
             TextBlock arrowText = new TextBlock
             {
                 Text = ">",
@@ -129,19 +169,39 @@ namespace SmartMall.Kiosk
 
             card.Child = grid;
 
-            // Click Event for Opening Custom Popup
+            // Click -> Open Popup
             card.MouseLeftButtonUp += (s, e) => OpenPopup(item);
 
             return card;
         }
 
-        private void OpenPopup(EntertainmentModel item)
+        private string GetCategoryIcon(string categoryName)
+        {
+            if (string.IsNullOrEmpty(categoryName)) return "🎟️";
+
+            switch (categoryName.Trim().ToLower())
+            {
+                case "cinema": return "🎬";
+                case "activities": return "🎮";
+                case "kid zone": return "🧸";
+                case "events": return "🎉";
+                default: return "🎟️";
+            }
+        }
+
+        // ==========================================
+        // 4. POPUP DETAILS LOGIC
+        // ==========================================
+        private void OpenPopup(EntertainmentDTO item)
         {
             lblName.Text = item.Name;
             lblCategory.Text = item.Category?.Name ?? "General";
-            lblLocation.Text = $"Level {item.Floor?.Level} •";
-            lblHours.Text = string.IsNullOrEmpty(item.Hours) ? "8:00 AM - 10:00 PM" : item.Hours;
-            lblHotline.Text = string.IsNullOrEmpty(item.Hotline) ? "0776649644" : item.Hotline;
+            lblIcon.Text = GetCategoryIcon(item.Category?.Name);
+
+            string floorName = item.Floor != null ? item.Floor.Name : (item.FloorId > 0 ? $"Level {item.FloorId}" : "Level N/A");
+            lblLocation.Text = $"{floorName} •";
+            lblHours.Text = string.IsNullOrEmpty(item.Hours) ? "N/A" : item.Hours;
+            lblHotline.Text = string.IsNullOrEmpty(item.Hotline) ? "N/A" : item.Hotline;
 
             DetailPopupOverlay.Visibility = Visibility.Visible;
             DetailPopup.Visibility = Visibility.Visible;
@@ -159,97 +219,80 @@ namespace SmartMall.Kiosk
         }
 
         // ==========================================
-        // LOAD ENTERTAINMENT DATA
+        // 5. CATEGORY FILTER LOGIC
         // ==========================================
-        private void LoadEntertainment()
+        private void SetActiveButton(Button clickedButton)
         {
-            entertainmentData = new List<EntertainmentModel>();
-
-            entertainmentData.Add(
-                EntertainmentFactory.Create("Movie Theaters", categoryId: 1, floorId: 3)
-            );
-
-            entertainmentData.Add(
-                EntertainmentFactory.Create("Gaming Zone", categoryId: 2, floorId: 3)
-            );
-
-            entertainmentData.Add(
-                EntertainmentFactory.Create("Kids Play Area", categoryId: 3, floorId: 2)
-            );
-
-            entertainmentData.Add(
-                EntertainmentFactory.Create("Upcoming Events", categoryId: 4, floorId: 1)
-            );
-
-            // Populate mock navigation properties for UI display testing
-            foreach (var item in entertainmentData)
+            if (activeButton != null)
             {
-                if (item.CategoryId == 1) item.Category = new Category { Id = 1, Name = "Cinema" };
-                else if (item.CategoryId == 2) item.Category = new Category { Id = 2, Name = "Activities" };
-                else if (item.CategoryId == 3) item.Category = new Category { Id = 3, Name = "Kid Zone" };
-                else if (item.CategoryId == 4) item.Category = new Category { Id = 4, Name = "Events" };
-
-                item.Floor = new Floor { Id = item.FloorId ?? 1, Level = item.FloorId ?? 1 };
+                activeButton.Background = Brushes.White;
+                activeButton.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#475569"));
+                activeButton.BorderThickness = new Thickness(1);
             }
 
-            // All data display karanawa
-            DisplayEntertainment(entertainmentData);
-        }
-
-        // ==========================================
-        // CATEGORY FILTERS
-        // ==========================================
-        private void Cinema_Click(object sender, RoutedEventArgs e)
-        {
-            DisplayEntertainment(
-                entertainmentData
-                    .Where(x => x.Category?.Name == "Cinema")
-                    .ToList()
-            );
-        }
-
-        private void Events_Click(object sender, RoutedEventArgs e)
-        {
-            DisplayEntertainment(
-                entertainmentData
-                    .Where(x => x.Category?.Name == "Events")
-                    .ToList()
-            );
-        }
-
-        private void Activities_Click(object sender, RoutedEventArgs e)
-        {
-            DisplayEntertainment(
-                entertainmentData
-                    .Where(x => x.Category?.Name == "Activities")
-                    .ToList()
-            );
-        }
-
-        private void Kids_Click(object sender, RoutedEventArgs e)
-        {
-            DisplayEntertainment(
-                entertainmentData
-                    .Where(x => x.Category?.Name == "Kid Zone")
-                    .ToList()
-            );
+            clickedButton.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0047AB"));
+            clickedButton.Foreground = Brushes.White;
+            clickedButton.BorderThickness = new Thickness(0);
+            activeButton = clickedButton;
         }
 
         private void All_Click(object sender, RoutedEventArgs e)
         {
+            SetActiveButton((Button)sender);
             DisplayEntertainment(entertainmentData);
         }
 
+        private void Cinema_Click(object sender, RoutedEventArgs e)
+        {
+            SetActiveButton((Button)sender);
+            FilterByCategory("Cinema");
+        }
+
+        private void Events_Click(object sender, RoutedEventArgs e)
+        {
+            SetActiveButton((Button)sender);
+            FilterByCategory("Events");
+        }
+
+        private void Activities_Click(object sender, RoutedEventArgs e)
+        {
+            SetActiveButton((Button)sender);
+            FilterByCategory("Activities");
+        }
+
+        private void Kids_Click(object sender, RoutedEventArgs e)
+        {
+            SetActiveButton((Button)sender);
+            FilterByCategory("Kid Zone");
+        }
+
+        private void FilterByCategory(string categoryName)
+        {
+            if (entertainmentData == null) return;
+
+            
+            var filtered = entertainmentData
+                .Where(x => x.Category != null &&
+                       x.Category.Name != null &&
+                       x.Category.Name.Trim().Equals(categoryName.Trim(), StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            DisplayEntertainment(filtered);
+        }
+
         // ==========================================
-        // SEARCH & BACK
+        // 6. SEARCH & BACK
         // ==========================================
         private void txtSearch_TextChanged(object sender, TextChangedEventArgs e)
         {
-            string search = txtSearch.Text.ToLower();
+            if (entertainmentData == null) return;
+
+            string search = txtSearch.Text.Trim().ToLower();
 
             var result = entertainmentData
                 .Where(x =>
-                    x.Name.ToLower().Contains(search) ||
+                    (x.Name != null && x.Name.ToLower().Contains(search)) ||
+                    (x.Description != null && x.Description.ToLower().Contains(search)) ||
                     (x.Category != null && x.Category.Name.ToLower().Contains(search)))
                 .ToList();
 

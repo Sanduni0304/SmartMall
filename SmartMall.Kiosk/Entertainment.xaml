@@ -80,7 +80,7 @@
             </Grid>
         </Border>
 
-        <!-- 3. CATEGORY BUTTONS -->
+        <!-- 3. CATEGORY BUTTONS (Original Design) -->
         <StackPanel Grid.Row="2" Orientation="Horizontal" VerticalAlignment="Center">
             <StackPanel.Resources>
                 <Style TargetType="Button">
@@ -107,11 +107,11 @@
                 </Style>
             </StackPanel.Resources>
 
-            <Button Content="All" x:Name="btnAll" Click="All_Click" Background="#0047AB" Foreground="White" BorderThickness="0" Width="80" Height="42"/>
-            <Button Content="Events" Click="Events_Click" Width="90" Height="42"/>
-            <Button Content="Cinema" Click="Cinema_Click" Width="90" Height="42"/>
-            <Button Content="Activities" Click="Activities_Click" Width="105" Height="42"/>
-            <Button Content="Kid Zone" Click="Kids_Click" Width="95" Height="42"/>
+            <Button x:Name="btnAll" Content="All" Click="All_Click" Background="#0047AB" Foreground="White" BorderThickness="0" Width="80" Height="42"/>
+            <Button x:Name="btnEvents" Content="Events" Click="Events_Click" Width="90" Height="42"/>
+            <Button x:Name="btnCinema" Content="Cinema" Click="Cinema_Click" Width="90" Height="42"/>
+            <Button x:Name="btnActivities" Content="Activities" Click="Activities_Click" Width="105" Height="42"/>
+            <Button x:Name="btnKids" Content="Kid Zone" Click="Kids_Click" Width="95" Height="42"/>
         </StackPanel>
 
         <!-- 4. CARDS CONTAINER -->
@@ -127,7 +127,7 @@
               Panel.ZIndex="9"
               MouseDown="ClosePopup_Click"/>
 
-        <!-- 6. POPUP CARD (Exact Design as Picture 2) -->
+        <!-- 6. POPUP CARD -->
         <Border x:Name="DetailPopup"
                 Grid.RowSpan="4"
                 Visibility="Collapsed"
@@ -204,7 +204,7 @@
 
                 <!-- NAVIGATE HERE BUTTON -->
                 <Button Grid.Row="3"
-                        Content="🗺   Navigate Here"
+                        Content="🗺    Navigate Here"
                         Background="#10B981"
                         Foreground="White"
                         FontSize="16"
