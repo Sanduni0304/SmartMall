@@ -23,5 +23,6 @@ namespace SmartMall.API.Models
 
         public int? CategoryId { get; set; }
         public Category? Category { get; set; }
+        // Updated entertainment search logic
     }
 }
