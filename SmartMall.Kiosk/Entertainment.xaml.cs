@@ -1,307 +1,312 @@
-﻿using SmartMall.API.DTOs;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
+using System.Windows.Data;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace SmartMall.Kiosk
 {
+    // =========================================================
+    // VALUE CONVERTER (Must be top-level namespace member for XAML)
+    // =========================================================
+    public class UrlToImageConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            string url = value as string;
+
+            if (string.IsNullOrWhiteSpace(url))
+                return null;
+
+            try
+            {
+                var bitmap = new BitmapImage();
+                bitmap.BeginInit();
+                bitmap.UriSource = new Uri(url, UriKind.Absolute);
+
+                // Background Thread
+                bitmap.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
+                bitmap.CacheOption = BitmapCacheOption.OnDemand;
+
+                bitmap.EndInit();
+                return bitmap;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotImplementedException();
+        }
+    }
+
+    // =========================================================
+    // WINDOW CODE-BEHIND
+    // =========================================================
     public partial class Entertainment : Window
     {
-        private List<EntertainmentDTO> entertainmentData = new List<EntertainmentDTO>();
-        private static readonly HttpClient client = new HttpClient();
-        private Button activeButton = null;
+        private List<KioskEntertainmentDTO> _allEntertainment = new List<KioskEntertainmentDTO>();
+
+        private readonly HttpClient _httpClient = new HttpClient
+        {
+            BaseAddress = new Uri("http://localhost:5000/")
+        };
 
         public Entertainment()
         {
             InitializeComponent();
-            activeButton = btnAll;
-            LoadEntertainmentFromApi();
+            Loaded += Entertainment_Loaded;
         }
 
-        // ==========================================
-        // 1. API LOAD
-        // ==========================================
-        private async void LoadEntertainmentFromApi()
+        private async void Entertainment_Loaded(object sender, RoutedEventArgs e)
         {
             try
             {
-                string apiUrl = "http://localhost:5000/api/Entertainment";
-                var response = await client.GetFromJsonAsync<List<EntertainmentDTO>>(apiUrl);
+                if (CategoryList != null)
+                    CategoryList.SelectionChanged -= CategoryList_SelectionChanged;
 
-                if (response != null)
+                if (SearchBox != null)
+                    SearchBox.TextChanged -= SearchBox_TextChanged;
+
+                await Task.WhenAll(
+                    LoadCategoriesAsync(),
+                    LoadEntertainmentAsync()
+                );
+
+                if (CategoryList != null)
+                    CategoryList.SelectionChanged += CategoryList_SelectionChanged;
+
+                if (SearchBox != null)
+                    SearchBox.TextChanged += SearchBox_TextChanged;
+
+                ApplyFilters();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Error loading Entertainment page:\n\n{ex.Message}",
+                    "Entertainment Error");
+            }
+        }
+
+        private async Task LoadCategoriesAsync()
+        {
+            try
+            {
+                var allCategories =
+                    await _httpClient.GetFromJsonAsync<List<EntertainmentCategoryDTO>>("api/Categories")
+                    ?? new List<EntertainmentCategoryDTO>();
+
+                var entertainmentCategories = allCategories
+                    .Where(c => c.CategoryType != null &&
+                                c.CategoryType.Equals("Entertainment", StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                entertainmentCategories.Insert(0, new EntertainmentCategoryDTO
                 {
-                    entertainmentData = response;
-                    DisplayEntertainment(entertainmentData);
+                    Id = 0,
+                    Name = "All",
+                    CategoryType = "Entertainment"
+                });
+
+                if (CategoryList != null)
+                {
+                    CategoryList.ItemsSource = entertainmentCategories;
+                    CategoryList.SelectedIndex = 0;
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Cannot Load Data: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(
+                    $"Could not load categories:\n\n{ex.Message}",
+                    "Category Error");
             }
         }
 
-        // ==========================================
-        // 2. DISPLAY CARDS IN UI
-        // ==========================================
-        private void DisplayEntertainment(List<EntertainmentDTO> list)
+        private async Task LoadEntertainmentAsync()
         {
-            EntertainmentList.Children.Clear();
-
-            if (list == null || !list.Any())
+            try
             {
-                TextBlock emptyMessage = new TextBlock
-                {
-                    Text = "No Categories.",
-                    FontSize = 16,
-                    Foreground = Brushes.Gray,
-                    Margin = new Thickness(0, 30, 0, 0),
-                    HorizontalAlignment = HorizontalAlignment.Center
-                };
-                EntertainmentList.Children.Add(emptyMessage);
+                _allEntertainment =
+                    await _httpClient.GetFromJsonAsync<List<KioskEntertainmentDTO>>("api/Entertainment")
+                    ?? new List<KioskEntertainmentDTO>();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Could not load entertainment:\n\n{ex.Message}",
+                    "Entertainment Error");
+            }
+        }
+
+        private void ApplyFilters()
+        {
+            if (_allEntertainment == null)
                 return;
+
+            string searchText = SearchBox?.Text?.Trim() ?? "";
+
+            if (searchText.Equals("Search for entertainment...", StringComparison.OrdinalIgnoreCase) ||
+                searchText.Equals("Search...", StringComparison.OrdinalIgnoreCase))
+            {
+                searchText = "";
             }
 
-            foreach (var item in list)
-            {
-                Border card = CreateEntertainmentCard(item);
-                EntertainmentList.Children.Add(card);
-            }
-        }
+            EntertainmentCategoryDTO? selectedCategory = CategoryList?.SelectedItem as EntertainmentCategoryDTO;
 
-        // ==========================================
-        // 3. CREATE CARD ITEM
-        // ==========================================
-        private Border CreateEntertainmentCard(EntertainmentDTO item)
-        {
-            Border card = new Border
-            {
-                Background = Brushes.White,
-                BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E2E8F0")),
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(16),
-                Margin = new Thickness(0, 0, 0, 16),
-                Padding = new Thickness(20),
-                Cursor = Cursors.Hand
-            };
+            var filteredList = _allEntertainment
+                .Where(item =>
+                {
+                    // Waa la beddelay: Waxay isticmaalaysaa StartsWith halkii ay ka isticmaali lahayd Contains
+                    bool searchMatch = string.IsNullOrEmpty(searchText) ||
+                        (!string.IsNullOrEmpty(item.Name) &&
+                         item.Name.StartsWith(searchText, StringComparison.OrdinalIgnoreCase));
 
-            Grid grid = new Grid();
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                    string selCatName = selectedCategory?.Name?.Trim() ?? "";
+                    string itemCatName = item.CategoryName?.Trim() ?? "";
 
-            // Icon Box
-            Border imageBox = new Border
-            {
-                Width = 70,
-                Height = 70,
-                Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F1F5F9")),
-                CornerRadius = new CornerRadius(12),
-                Margin = new Thickness(0, 0, 20, 0)
-            };
+                    bool categoryMatch = selectedCategory == null ||
+                        selCatName.Equals("All", StringComparison.OrdinalIgnoreCase) ||
+                        (!string.IsNullOrEmpty(itemCatName) &&
+                         itemCatName.Equals(selCatName, StringComparison.OrdinalIgnoreCase));
 
-            TextBlock iconText = new TextBlock
-            {
-                Text = GetCategoryIcon(item.Category?.Name),
-                FontSize = 30,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center
-            };
-            imageBox.Child = iconText;
-            Grid.SetColumn(imageBox, 0);
-
-            // Details Panel
-            StackPanel infoPanel = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-
-            TextBlock titleText = new TextBlock
-            {
-                Text = item.Name,
-                FontSize = 20,
-                FontWeight = FontWeights.Bold,
-                Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0F172A")),
-                Margin = new Thickness(0, 0, 0, 4)
-            };
-
-            
-            TextBlock descText = new TextBlock
-            {
-                Text = !string.IsNullOrEmpty(item.Description) ? item.Description : (item.Category?.Name ?? "General"),
-                FontSize = 14,
-                Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#64748B")),
-                Margin = new Thickness(0, 0, 0, 2)
-            };
-
-
-            string floorName = item.Floor != null ? item.Floor.Name : (item.FloorId > 0 ? $"Level {item.FloorId}" : "Level N/A");
-
-            TextBlock floorText = new TextBlock
-            {
-                Text = floorName, 
-                FontSize = 14,
-                Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#64748B"))
-            };
-
-            infoPanel.Children.Add(titleText);
-            infoPanel.Children.Add(descText);
-            infoPanel.Children.Add(floorText);
-            Grid.SetColumn(infoPanel, 1);
-
-            // Arrow
-            TextBlock arrowText = new TextBlock
-            {
-                Text = ">",
-                FontSize = 22,
-                FontWeight = FontWeights.Bold,
-                Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#CBD5E1")),
-                VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(10, 0, 10, 0)
-            };
-            Grid.SetColumn(arrowText, 2);
-
-            grid.Children.Add(imageBox);
-            grid.Children.Add(infoPanel);
-            grid.Children.Add(arrowText);
-
-            card.Child = grid;
-
-            // Click -> Open Popup
-            card.MouseLeftButtonUp += (s, e) => OpenPopup(item);
-
-            return card;
-        }
-
-        private string GetCategoryIcon(string categoryName)
-        {
-            if (string.IsNullOrEmpty(categoryName)) return "🎟️";
-
-            switch (categoryName.Trim().ToLower())
-            {
-                case "cinema": return "🎬";
-                case "activities": return "🎮";
-                case "kid zone": return "🧸";
-                case "events": return "🎉";
-                default: return "🎟️";
-            }
-        }
-
-        // ==========================================
-        // 4. POPUP DETAILS LOGIC
-        // ==========================================
-        private void OpenPopup(EntertainmentDTO item)
-        {
-            lblName.Text = item.Name;
-            lblCategory.Text = item.Category?.Name ?? "General";
-            lblIcon.Text = GetCategoryIcon(item.Category?.Name);
-
-            string floorName = item.Floor != null ? item.Floor.Name : (item.FloorId > 0 ? $"Level {item.FloorId}" : "Level N/A");
-            lblLocation.Text = $"{floorName} •";
-            lblHours.Text = string.IsNullOrEmpty(item.Hours) ? "N/A" : item.Hours;
-            lblHotline.Text = string.IsNullOrEmpty(item.Hotline) ? "N/A" : item.Hotline;
-
-            DetailPopupOverlay.Visibility = Visibility.Visible;
-            DetailPopup.Visibility = Visibility.Visible;
-        }
-
-        private void ClosePopup_Click(object sender, RoutedEventArgs e)
-        {
-            DetailPopupOverlay.Visibility = Visibility.Collapsed;
-            DetailPopup.Visibility = Visibility.Collapsed;
-        }
-
-        private void Navigate_Click(object sender, RoutedEventArgs e)
-        {
-            MessageBox.Show("Navigating to destination...", "SmartMall Navigation");
-        }
-
-        // ==========================================
-        // 5. CATEGORY FILTER LOGIC
-        // ==========================================
-        private void SetActiveButton(Button clickedButton)
-        {
-            if (activeButton != null)
-            {
-                activeButton.Background = Brushes.White;
-                activeButton.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#475569"));
-                activeButton.BorderThickness = new Thickness(1);
-            }
-
-            clickedButton.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0047AB"));
-            clickedButton.Foreground = Brushes.White;
-            clickedButton.BorderThickness = new Thickness(0);
-            activeButton = clickedButton;
-        }
-
-        private void All_Click(object sender, RoutedEventArgs e)
-        {
-            SetActiveButton((Button)sender);
-            DisplayEntertainment(entertainmentData);
-        }
-
-        private void Cinema_Click(object sender, RoutedEventArgs e)
-        {
-            SetActiveButton((Button)sender);
-            FilterByCategory("Cinema");
-        }
-
-        private void Events_Click(object sender, RoutedEventArgs e)
-        {
-            SetActiveButton((Button)sender);
-            FilterByCategory("Events");
-        }
-
-        private void Activities_Click(object sender, RoutedEventArgs e)
-        {
-            SetActiveButton((Button)sender);
-            FilterByCategory("Activities");
-        }
-
-        private void Kids_Click(object sender, RoutedEventArgs e)
-        {
-            SetActiveButton((Button)sender);
-            FilterByCategory("Kid Zone");
-        }
-
-        private void FilterByCategory(string categoryName)
-        {
-            if (entertainmentData == null) return;
-
-            
-            var filtered = entertainmentData
-                .Where(x => x.Category != null &&
-                       x.Category.Name != null &&
-                       x.Category.Name.Trim().Equals(categoryName.Trim(), StringComparison.OrdinalIgnoreCase))
+                    return searchMatch && categoryMatch;
+                })
                 .ToList();
 
-            DisplayEntertainment(filtered);
+            if (EntertainmentList != null)
+            {
+                EntertainmentList.ItemsSource = filteredList;
+            }
         }
 
-        // ==========================================
-        // 6. SEARCH & BACK
-        // ==========================================
-        private void txtSearch_TextChanged(object sender, TextChangedEventArgs e)
+        private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
         {
-            if (entertainmentData == null) return;
+            ApplyFilters();
+        }
 
-            string search = txtSearch.Text.Trim().ToLower();
+        private void CategoryList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            ApplyFilters();
+        }
 
-            var result = entertainmentData
-                .Where(x =>
-                    (x.Name != null && x.Name.ToLower().Contains(search)) ||
-                    (x.Description != null && x.Description.ToLower().Contains(search)) ||
-                    (x.Category != null && x.Category.Name.ToLower().Contains(search)))
-                .ToList();
+        private void EntertainmentList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (EntertainmentList.SelectedItem is KioskEntertainmentDTO selectedItem)
+            {
+                Window detailsWindow = WindowFactory.CreateEntertainmentDetailsWindow(selectedItem);
+                detailsWindow.Show();
+                EntertainmentList.SelectedItem = null;
+            }
+        }
 
-            DisplayEntertainment(result);
+        private void SearchBox_GotFocus(object sender, RoutedEventArgs e)
+        {
+            if (SearchBox.Text == "Search for entertainment..." || SearchBox.Text == "Search...")
+            {
+                SearchBox.Text = "";
+                SearchBox.Foreground = new SolidColorBrush(Colors.Black);
+            }
         }
 
         private void Back_Click(object sender, RoutedEventArgs e)
         {
-            this.Close();
+            Owner?.Show();
+            Close();
         }
+    }
+
+    // =============================================================
+    // DTO CLASSES
+    // =============================================================
+
+    public class KioskEntertainmentDTO
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string CloseTime { get; set; } = string.Empty;
+        public string OpenTime { get; set; } = string.Empty;
+
+        public string OpenHours
+        {
+            get
+            {
+                if (!string.IsNullOrWhiteSpace(OpenTime) && !string.IsNullOrWhiteSpace(CloseTime))
+                    return $"{OpenTime} - {CloseTime}";
+
+                if (!string.IsNullOrWhiteSpace(OpenTime))
+                    return OpenTime;
+
+                return "N/A";
+            }
+        }
+
+        public string Hotline { get; set; } = string.Empty;
+        public int? FloorId { get; set; }
+        public FloorDTO? Floor { get; set; }
+        public string FloorName { get; set; } = string.Empty;
+
+        public int? CategoryId { get; set; }
+        public EntertainmentCategoryDTO? Category { get; set; }
+
+        public string CategoryName => Category?.Name ?? string.Empty;
+
+        public string LocationText
+        {
+            get
+            {
+                if (Floor != null && !string.IsNullOrWhiteSpace(Floor.Name))
+                    return Floor.Name;
+
+                if (!string.IsNullOrWhiteSpace(FloorName))
+                    return FloorName;
+
+                return string.Empty;
+            }
+        }
+
+        private string _imageUrl = string.Empty;
+        public string ImageUrl
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(_imageUrl))
+                    return string.Empty;
+
+                if (!_imageUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+                    !_imageUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                {
+                    string baseUrl = "http://localhost:5000";
+                    return $"{baseUrl.TrimEnd('/')}/{_imageUrl.TrimStart('/')}";
+                }
+
+                return _imageUrl;
+            }
+            set => _imageUrl = value;
+        }
+    }
+
+    public class FloorDTO
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+    }
+
+    public class EntertainmentCategoryDTO
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string CategoryType { get; set; } = string.Empty;
     }
 }

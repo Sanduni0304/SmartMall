@@ -21,78 +21,72 @@ namespace SmartMall.API.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<EntertainmentDTO>>> GetEntertainment()
         {
-            var entertainments = await _context.Entertainment
+            var list = await _context.Entertainment
                 .Include(e => e.Category)
                 .Include(e => e.Floor)
                 .Select(e => new EntertainmentDTO
                 {
                     Id = e.Id,
                     Name = e.Name,
-                    Hours = e.Hours,
+                    ImageUrl = e.ImageUrl,
+                    Hours = $"{e.OpenTime} - {e.CloseTime}",
                     Hotline = e.Hotline,
                     Description = e.Description,
-                    CategoryId = e.Id,
-                    FloorId = e.Id,
-
+                    CategoryId = e.CategoryId ?? 0,
+                    FloorId = e.FloorId ?? 0,
                     Category = e.Category != null ? new CategoryDTO
                     {
                         Id = e.Category.Id,
-                        Name = e.Category.Name,
-                        CategoryType = e.Category.CategoryType
+                        Name = e.Category.Name
                     } : null,
-
                     Floor = e.Floor != null ? new FloorDTO
                     {
                         Id = e.Floor.Id,
-                        Name = e.Floor.Name,
-                        Level = e.Floor.Level
+                        Name = e.Floor.Name
                     } : null
                 })
                 .ToListAsync();
 
-            return Ok(entertainments);
+            return Ok(list);
         }
 
-        // GET: api/Entertainment/1
+        // GET: api/Entertainment/5
         [HttpGet("{id}")]
         public async Task<ActionResult<EntertainmentDTO>> GetEntertainment(int id)
         {
-            var entertainment = await _context.Entertainment
+            var item = await _context.Entertainment
                 .Include(e => e.Category)
                 .Include(e => e.Floor)
-                .Where(e => e.Id == id)
-                .Select(e => new EntertainmentDTO
-                {
-                    Id = e.Id,
-                    Name = e.Name,
-                    Hours = e.Hours,
-                    Hotline = e.Hotline,
-                    Description = e.Description,
-                    CategoryId = e.Id,
-                    FloorId = e.Id,
+                .FirstOrDefaultAsync(e => e.Id == id);
 
-                    Category = e.Category != null ? new CategoryDTO
-                    {
-                        Id = e.Category.Id,
-                        Name = e.Category.Name,
-                        CategoryType = e.Category.CategoryType
-                    } : null,
-
-                    Floor = e.Floor != null ? new FloorDTO
-                    {
-                        Id = e.Floor.Id,
-                        Name = e.Floor.Name,
-                        Level = e.Floor.Level
-                    } : null
-                })
-                .FirstOrDefaultAsync();
-
-            if (entertainment == null)
+            if (item == null)
             {
                 return NotFound();
             }
 
-            return Ok(entertainment);
+            var dto = new EntertainmentDTO
+            {
+                Id = item.Id,
+                Name = item.Name,
+                ImageUrl = item.ImageUrl,
+                Hours = $"{item.OpenTime} - {item.CloseTime}",
+                Hotline = item.Hotline,
+                Description = item.Description,
+                CategoryId = item.CategoryId ?? 0,
+                FloorId = item.FloorId ?? 0,
+                Category = item.Category != null ? new CategoryDTO
+                {
+                    Id = item.Category.Id,
+                    Name = item.Category.Name
+                } : null,
+                Floor = item.Floor != null ? new FloorDTO
+                {
+                    Id = item.Floor.Id,
+                    Name = item.Floor.Name
+                } : null
+            };
+
+            return Ok(dto);
         }
     }
 }

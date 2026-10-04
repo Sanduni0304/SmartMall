@@ -11,7 +11,8 @@ namespace SmartMall.API
             string name,
             int categoryId,
             int floorId,
-            string hours = "",
+            string openTime = "",
+            string closeTime="",
             string hotline = "",
             string description = "")
         {
@@ -20,7 +21,8 @@ namespace SmartMall.API
                 Name = name,
                 CategoryId = categoryId,
                 FloorId = floorId,
-                Hours = hours,
+                OpenTime = openTime,
+                CloseTime = closeTime,
                 Hotline = hotline,
                 Description = description
             };
