@@ -17,6 +17,7 @@ namespace SmartMall.API.Models
         public string Hotline { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
 
+        public string? UnitNumber { get; set; }
         public int? FloorId { get; set; }
         public Floor? Floor { get; set; }
 
