@@ -1,0 +1,102 @@
+<Window x:Class="SmartMall.Kiosk.ParkingInformationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Parking Information" Height="700" Width="420"
+        WindowStartupLocation="CenterScreen" Background="#F4F6F9">
+
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Header Navigation -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,15">
+            <Button Content="&lt; Back" Click="BackButton_Click" 
+                    Background="Transparent" BorderThickness="0" 
+                    Foreground="#0066CC" FontWeight="Bold" FontSize="14" Cursor="Hand"/>
+            <TextBlock Text="Parking Information" FontSize="18" FontWeight="Bold" 
+                       Margin="20,0,0,0" VerticalAlignment="Center" Foreground="#111827"/>
+        </StackPanel>
+
+        <!-- 2x2 Grid Buttons -->
+        <UniformGrid Grid.Row="1" Rows="2" Columns="2" Margin="0,0,0,20">
+            <!-- Parking Zones -->
+            <Border Background="White" CornerRadius="12" Margin="5" Padding="15">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.1"/>
+                </Border.Effect>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="P" FontSize="28" FontWeight="Bold" Foreground="#0066CC" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Parking Zones" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" Margin="0,5,0,2"/>
+                    <TextBlock Text="View parking areas by level" FontSize="10" Foreground="Gray" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Parking Rates -->
+            <Border Background="White" CornerRadius="12" Margin="5" Padding="15">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.1"/>
+                </Border.Effect>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="💳" FontSize="24" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Parking Rates" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" Margin="0,5,0,2"/>
+                    <TextBlock Text="Check parking fees and payment info" FontSize="10" Foreground="Gray" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Find Your Car -->
+            <Border Background="White" CornerRadius="12" Margin="5" Padding="15">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.1"/>
+                </Border.Effect>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="🚗" FontSize="24" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Find Your Car" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" Margin="0,5,0,2"/>
+                    <TextBlock Text="Locate your parked vehicle" FontSize="10" Foreground="Gray" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Parking Map -->
+            <Border Background="White" CornerRadius="12" Margin="5" Padding="15">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.1"/>
+                </Border.Effect>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="🗺️" FontSize="24" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Parking Map" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" Margin="0,5,0,2"/>
+                    <TextBlock Text="View parking area map" FontSize="10" Foreground="Gray" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Section Title -->
+        <TextBlock Grid.Row="2" Text="Available Parking Spaces" FontSize="14" FontWeight="Bold" Foreground="#333333" Margin="5,0,0,10"/>
+
+        <!-- Parking Space Availability List -->
+        <StackPanel Grid.Row="3">
+            <Border Background="White" CornerRadius="8" Margin="5,4" Padding="15,12">
+                <Grid>
+                    <TextBlock Text="Level B1" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+                    <TextBlock Text="45 spaces" Foreground="#10B981" FontWeight="Bold" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <Border Background="White" CornerRadius="8" Margin="5,4" Padding="15,12">
+                <Grid>
+                    <TextBlock Text="Level B2" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+                    <TextBlock Text="32 spaces" Foreground="#10B981" FontWeight="Bold" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <Border Background="White" CornerRadius="8" Margin="5,4" Padding="15,12">
+                <Grid>
+                    <TextBlock Text="Level B3" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+                    <TextBlock Text="18 spaces" Foreground="#10B981" FontWeight="Bold" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </Grid>
+</Window>
