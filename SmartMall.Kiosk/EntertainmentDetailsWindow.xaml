@@ -41,24 +41,29 @@
                 <!-- Right Column: Details -->
                 <StackPanel Grid.Column="1" Margin="30,0,0,0">
                     <TextBlock Text="{Binding Name}" FontSize="48" FontWeight="Bold" Foreground="#0A192F" TextWrapping="Wrap"/>
-                    <TextBlock Text="{Binding CategoryName}" FontSize="24" FontWeight="SemiBold" Foreground="#8B5CF6" Margin="0,10,0,20"/>
 
+                    <!-- CHANGED CATEGORY NAME FOREGROUND TO BLACK (#000000) -->
+                    <TextBlock Text="{Binding CategoryName}" FontSize="24" FontWeight="SemiBold" Foreground="#000000" Margin="0,10,0,20"/>
+
+                    <!-- Location Row -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
                         <TextBlock Text="📍 Location:" FontSize="20" FontWeight="Bold" Foreground="#475569" Width="130"/>
                         <TextBlock Text="{Binding LocationText}" FontSize="20" Foreground="#0A192F"/>
                     </StackPanel>
 
+                    <!-- Open Time Row (Matches OpenHours in DTO) -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
                         <TextBlock Text="🕒 Open:" FontSize="20" FontWeight="Bold" Foreground="#475569" Width="130"/>
-                        <TextBlock Text="{Binding Hours}" FontSize="20" Foreground="#0A192F"/>
+                        <TextBlock Text="{Binding OpenHours}" FontSize="20" Foreground="#0A192F"/>
                     </StackPanel>
 
-
+                    <!-- Hotline Row (Matches Hotline in DTO) -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,25">
                         <TextBlock Text="📞 Hotline:" FontSize="20" FontWeight="Bold" Foreground="#475569" Width="130"/>
-                        <TextBlock Text="{Binding HotlineNumber}" FontSize="20" Foreground="#0A192F"/>
+                        <TextBlock Text="{Binding Hotline}" FontSize="20" Foreground="#0A192F"/>
                     </StackPanel>
 
+                    <!-- Description Section -->
                     <TextBlock Text="Description" FontSize="22" FontWeight="Bold" Foreground="#0A192F" Margin="0,0,0,10"/>
                     <TextBlock Text="{Binding Description}" FontSize="18" Foreground="#64748B" TextWrapping="Wrap" LineHeight="26"/>
 
@@ -80,3 +85,4 @@
         </Grid>
     </Border>
 </Window>
+    <!--*-->
