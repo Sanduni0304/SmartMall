@@ -1,0 +1,56 @@
+<Window x:Class="SmartMall.Kiosk.ParkingInfoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Parking Information" Height="600" Width="900"
+        WindowStartupLocation="CenterScreen" Background="#F3F4F6">
+    <Grid Margin="0,20,0,0">
+    <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+
+    <!-- 1. Parking Zones Card -->
+    <Border Grid.Row="0" Grid.Column="0" Background="White" CornerRadius="10" Margin="10" Padding="25" 
+            Cursor="Hand" MouseLeftButtonDown="ParkingZonesCard_Click">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+            <TextBlock Text="🅿️" FontSize="40" HorizontalAlignment="Center"/>
+            <TextBlock Text="Parking Zones" FontWeight="Bold" FontSize="18" Foreground="#0F172A" HorizontalAlignment="Center" Margin="0,10,0,5"/>
+            <TextBlock Text="View parking areas by level" Foreground="#64748B" FontSize="13" HorizontalAlignment="Center"/>
+        </StackPanel>
+    </Border>
+
+    <!-- 2. Parking Rates Card -->
+    <Border Grid.Row="0" Grid.Column="1" Background="White" CornerRadius="10" Margin="10" Padding="25" 
+            Cursor="Hand" MouseLeftButtonDown="ParkingRatesCard_Click">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+            <TextBlock Text="🧾" FontSize="40" HorizontalAlignment="Center"/>
+            <TextBlock Text="Parking Rates" FontWeight="Bold" FontSize="18" Foreground="#0F172A" HorizontalAlignment="Center" Margin="0,10,0,5"/>
+            <TextBlock Text="Check parking fees and payment info" Foreground="#64748B" FontSize="13" HorizontalAlignment="Center"/>
+        </StackPanel>
+    </Border>
+
+    <!-- 3. Find Your Car Card -->
+    <Border Grid.Row="1" Grid.Column="0" Background="White" CornerRadius="10" Margin="10" Padding="25" 
+            Cursor="Hand" MouseLeftButtonDown="FindCarCard_Click">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+            <TextBlock Text="🚗" FontSize="40" HorizontalAlignment="Center"/>
+            <TextBlock Text="Find Your Car" FontWeight="Bold" FontSize="18" Foreground="#0F172A" HorizontalAlignment="Center" Margin="0,10,0,5"/>
+            <TextBlock Text="Locate your parked vehicle" Foreground="#64748B" FontSize="13" HorizontalAlignment="Center"/>
+        </StackPanel>
+    </Border>
+
+    <!-- 4. Parking Map Card -->
+    <Border Grid.Row="1" Grid.Column="1" Background="White" CornerRadius="10" Margin="10" Padding="25" 
+            Cursor="Hand" MouseLeftButtonDown="ParkingMapCard_Click">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+            <TextBlock Text="🗺️" FontSize="40" HorizontalAlignment="Center"/>
+            <TextBlock Text="Parking Map" FontWeight="Bold" FontSize="18" Foreground="#0F172A" HorizontalAlignment="Center" Margin="0,10,0,5"/>
+            <TextBlock Text="View parking area map" Foreground="#64748B" FontSize="13" HorizontalAlignment="Center"/>
+        </StackPanel>
+    </Border>
+</Grid>
+</Window>

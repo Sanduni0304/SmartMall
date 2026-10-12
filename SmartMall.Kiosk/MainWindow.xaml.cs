@@ -45,6 +45,11 @@ namespace SmartMall.Kiosk
             // If your app normally hides or closes the main menu when opening a module, uncomment this:
             // this.Close(); 
         }
+        private void ParkingButton_Click(object sender, RoutedEventArgs e)
+{
+    ParkingInfoWindow parkingWindow = new ParkingInfoWindow();
+    parkingWindow.Show();
+}
 
     }
 }

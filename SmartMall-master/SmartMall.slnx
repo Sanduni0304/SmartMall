@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SmartMall.API/SmartMall.API.csproj" />
+  <Project Path="SmartMall.Kiosk/SmartMall.Kiosk.csproj" />
+</Solution>

@@ -1,18 +1,21 @@
-using System.Windows;
-
-namespace SmartMall.Kiosk
+public partial class ParkingInformationWindow : Window
 {
-    public partial class ParkingInformationWindow : Window
+    public ParkingInformationWindow()
     {
-        public ParkingInformationWindow()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+       
+    }
 
-        
-        private void BackButton_Click(object sender, RoutedEventArgs e)
+    
+    private async void FetchParkingData_Click(object sender, RoutedEventArgs e)
+    {
+        try
         {
-            this.Close();
+            
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Error: {ex.Message}");
         }
     }
 }
