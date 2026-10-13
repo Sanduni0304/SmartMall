@@ -12,6 +12,10 @@
         public int FloorId { get; set; }
         public int CategoryId { get; set; }
 
+        public int? MapNodeId { get; set; }
+        public double MapX { get; set; }
+        public double MapY { get; set; }
+
         // New Input fields for the Shop Details Window
         public string OpenTime { get; set; } = string.Empty;
         public string CloseTime { get; set; } = string.Empty;

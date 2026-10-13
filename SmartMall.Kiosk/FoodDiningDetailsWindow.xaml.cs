@@ -31,9 +31,17 @@ namespace SmartMall.Kiosk
 
         private void NavigateButton_Click(object sender, RoutedEventArgs e)
         {
-            // You can add your wayfinding/map routing logic here in the future
-            MessageBox.Show("Navigation routing will start here!", "Navigate");
-            this.Close();
+            // Grab the shop data currently bound to this popup
+            if (this.DataContext is KioskShopDTO currentShop)
+            {
+                // If MapX/MapY aren't in your DB yet, this falls back to Nike's (613, 326) coordinates
+                double destX = currentShop.MapX > 0 ? currentShop.MapX : 613;
+                double destY = currentShop.MapY > 0 ? currentShop.MapY : 326;
+
+                // Open the Map Window and draw the path!
+                MapNavigationWindow mapWindow = new MapNavigationWindow(currentShop.Name, destX, destY);
+                mapWindow.ShowDialog();
+            }
         }
     }
 }

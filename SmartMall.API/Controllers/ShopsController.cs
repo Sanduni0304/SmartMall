@@ -24,6 +24,7 @@ namespace SmartMall.API.Controllers
             var shops = await _context.Shops
                 .Include(s => s.Category)
                 .Include(s => s.Floor)
+                .Include(s => s.MapNode) // 1. INCLUDE THE MAPNODES TABLE
                 .Select(s => new ShopDTO
                 {
                     Id = s.Id,
@@ -34,18 +35,23 @@ namespace SmartMall.API.Controllers
                     FloorId = s.FloorId,
                     CategoryId = s.CategoryId,
 
-                    // Map the new fields
                     OpenTime = s.OpenTime,
                     CloseTime = s.CloseTime,
                     HotlineNumber = s.HotlineNumber,
 
                     CategoryName = s.Category != null ? s.Category.Name : "Uncategorized",
-                    LocationText = $"Level {s.FloorId} • {s.UnitNumber}"
+                    LocationText = $"Level {s.FloorId} - {s.UnitNumber}",
+
+                    // 2. MAP THE COORDINATES TO THE DTO
+                    MapNodeId = s.MapNodeId,
+                    MapX = s.MapNode != null ? s.MapNode.X : 0,
+                    MapY = s.MapNode != null ? s.MapNode.Y : 0
                 })
                 .ToListAsync();
 
             return Ok(shops);
         }
+
         // GET: api/Shops/5
         [HttpGet("{id}")]
         public async Task<ActionResult<ShopDTO>> GetShop(int id)
@@ -53,6 +59,7 @@ namespace SmartMall.API.Controllers
             var shop = await _context.Shops
                 .Include(s => s.Category)
                 .Include(s => s.Floor)
+                .Include(s => s.MapNode) // 1. INCLUDE THE MAPNODES TABLE
                 .FirstOrDefaultAsync(s => s.Id == id);
 
             if (shop == null) return NotFound();
@@ -66,8 +73,18 @@ namespace SmartMall.API.Controllers
                 UnitNumber = shop.UnitNumber,
                 FloorId = shop.FloorId,
                 CategoryId = shop.CategoryId,
+
+                OpenTime = shop.OpenTime,
+                CloseTime = shop.CloseTime,
+                HotlineNumber = shop.HotlineNumber,
+
                 CategoryName = shop.Category != null ? shop.Category.Name : "Uncategorized",
-                LocationText = $"Level {shop.FloorId} • {shop.UnitNumber}"
+                LocationText = $"Level {shop.FloorId} - {shop.UnitNumber}",
+
+                // 2. MAP THE COORDINATES TO THE DTO
+                MapNodeId = shop.MapNodeId,
+                MapX = shop.MapNode != null ? shop.MapNode.X : 0,
+                MapY = shop.MapNode != null ? shop.MapNode.Y : 0
             });
         }
 
@@ -82,7 +99,11 @@ namespace SmartMall.API.Controllers
                 ImageUrl = shopDto.ImageUrl,
                 UnitNumber = shopDto.UnitNumber,
                 FloorId = shopDto.FloorId,
-                CategoryId = shopDto.CategoryId
+                CategoryId = shopDto.CategoryId,
+                OpenTime = shopDto.OpenTime,
+                CloseTime = shopDto.CloseTime,
+                HotlineNumber = shopDto.HotlineNumber,
+                MapNodeId = shopDto.MapNodeId // ADDED MAPNODEID
             };
 
             _context.Shops.Add(shop);
@@ -102,13 +123,16 @@ namespace SmartMall.API.Controllers
             var shop = await _context.Shops.FindAsync(id);
             if (shop == null) return NotFound();
 
-            // Update all database fields
             shop.Name = shopDto.Name;
             shop.Description = shopDto.Description;
             shop.ImageUrl = shopDto.ImageUrl;
             shop.UnitNumber = shopDto.UnitNumber;
             shop.FloorId = shopDto.FloorId;
             shop.CategoryId = shopDto.CategoryId;
+            shop.OpenTime = shopDto.OpenTime;
+            shop.CloseTime = shopDto.CloseTime;
+            shop.HotlineNumber = shopDto.HotlineNumber;
+            shop.MapNodeId = shopDto.MapNodeId; // ADDED MAPNODEID
 
             await _context.SaveChangesAsync();
             return NoContent();

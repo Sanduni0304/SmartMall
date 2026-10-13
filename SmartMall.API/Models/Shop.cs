@@ -17,6 +17,9 @@
         public int CategoryId { get; set; }
         public Category? Category { get; set; }
 
+        public int? MapNodeId { get; set; }
+        public MapNode? MapNode { get; set; }
+
 
         // Inside SmartMall.API.Models.Shop
         public string OpenTime { get; set; } = string.Empty;

@@ -129,6 +129,11 @@ namespace SmartMall.Kiosk
         {
             return new EntertainmentDetailsWindow(data);
         }
+
+        public static Window CreateMapWindow(string placeName, double x, double y)
+        {
+            return new MapNavigationWindow(placeName, x, y);
+        }
     }
 
 
@@ -148,6 +153,9 @@ namespace SmartMall.Kiosk
         public string HotlineNumber { get; set; } = string.Empty;
 
         public string Description { get; set; } = string.Empty;
+
+        public double MapX { get; set; }
+        public double MapY { get; set; }
     }
 
     public class KioskCategoryDTO

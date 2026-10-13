@@ -30,10 +30,20 @@ namespace SmartMall.Kiosk
 
         private void NavigateButton_Click(object sender, RoutedEventArgs e)
         {
-            // A placeholder for the future mall navigation feature
-            if (DataContext is KioskShopDTO shop)
+            if (this.DataContext is KioskShopDTO currentShop)
             {
-                MessageBox.Show($"Calculating fastest walking route to {shop.LocationText}...", "Mall Navigation");
+                // Check if the shop actually has coordinates in the database
+                if (currentShop.MapX > 0 && currentShop.MapY > 0)
+                {
+                    // Pass the unique X and Y to the map window
+                    MapNavigationWindow mapWindow = new MapNavigationWindow(currentShop.Name, currentShop.MapX, currentShop.MapY);
+                    mapWindow.ShowDialog();
+                }
+                else
+                {
+                    // Show a warning if the database hasn't been updated for this shop yet
+                    MessageBox.Show("Navigation coordinates have not been set up for this shop yet in the database.", "Route Not Available", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
             }
         }
     }

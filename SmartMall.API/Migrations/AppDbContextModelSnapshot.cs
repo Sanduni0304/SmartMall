@@ -63,28 +63,6 @@ namespace SmartMall.API.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Categories");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Name = "Cinema"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Name = "Activities"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Name = "Kid Zone"
-                        },
-                        new
-                        {
-                            Id = 4,
-                            Name = "Events"
-                        });
                 });
 
             modelBuilder.Entity("SmartMall.API.Models.EntertainmentModel", b =>
@@ -98,6 +76,10 @@ namespace SmartMall.API.Migrations
                     b.Property<int?>("CategoryId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("CloseTime")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
@@ -109,12 +91,19 @@ namespace SmartMall.API.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("Hours")
+                    b.Property<string>("ImageUrl")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("OpenTime")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("UnitNumber")
                         .HasColumnType("text");
 
                     b.HasKey("Id");
@@ -124,38 +113,6 @@ namespace SmartMall.API.Migrations
                     b.HasIndex("FloorId");
 
                     b.ToTable("Entertainment");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            CategoryId = 1,
-                            Description = "3D & IMAX Cinema",
-                            FloorId = 3,
-                            Hotline = "0112345678",
-                            Hours = "10 AM - 10 PM",
-                            Name = "Movie Theaters"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            CategoryId = 2,
-                            Description = "Arcade & VR Games",
-                            FloorId = 3,
-                            Hotline = "0112345679",
-                            Hours = "09 AM - 11 PM",
-                            Name = "Gaming Zone"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            CategoryId = 3,
-                            Description = "Fun zone for toddlers",
-                            FloorId = 2,
-                            Hotline = "0112345680",
-                            Hours = "09 AM - 08 PM",
-                            Name = "Kids Play Area"
-                        });
                 });
 
             modelBuilder.Entity("SmartMall.API.Models.Facility", b =>
@@ -202,26 +159,6 @@ namespace SmartMall.API.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Floors");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Level = 1,
-                            Name = ""
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Level = 2,
-                            Name = ""
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Level = 3,
-                            Name = ""
-                        });
                 });
 
             modelBuilder.Entity("SmartMall.API.Models.FoodDining", b =>
@@ -491,6 +428,9 @@ namespace SmartMall.API.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("MapNodeId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -508,6 +448,8 @@ namespace SmartMall.API.Migrations
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("FloorId");
+
+                    b.HasIndex("MapNodeId");
 
                     b.ToTable("Shops");
                 });
@@ -662,9 +604,15 @@ namespace SmartMall.API.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SmartMall.API.Models.MapNode", "MapNode")
+                        .WithMany()
+                        .HasForeignKey("MapNodeId");
+
                     b.Navigation("Category");
 
                     b.Navigation("Floor");
+
+                    b.Navigation("MapNode");
                 });
 
             modelBuilder.Entity("SmartMall.API.Models.Floor", b =>
