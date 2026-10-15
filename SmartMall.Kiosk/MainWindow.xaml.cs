@@ -10,7 +10,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Net.Http;
 using System.Net.Http.Json;
-using System.Windows;
+
 
 
 namespace SmartMall.Kiosk
@@ -45,6 +45,14 @@ namespace SmartMall.Kiosk
             // If your app normally hides or closes the main menu when opening a module, uncomment this:
             // this.Close(); 
         }
+
+        //Connect Promotions to the home screen
+        private void PromotionsButton_Click(object sender, RoutedEventArgs e)
+        {
+            PromotionsWindow promotionsWindow = new PromotionsWindow();
+            promotionsWindow.Show();
+        }
+
 
     }
 }

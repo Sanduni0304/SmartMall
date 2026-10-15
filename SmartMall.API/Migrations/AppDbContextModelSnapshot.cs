@@ -380,18 +380,45 @@ namespace SmartMall.API.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("ShopId")
+                    b.Property<int?>("EntertainmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("FoodDiningId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("ShopId")
                         .HasColumnType("integer");
 
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("ValidFrom")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ValidUntil")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("EntertainmentId");
+
+                    b.HasIndex("FoodDiningId");
 
                     b.HasIndex("ShopId");
 
@@ -581,11 +608,29 @@ namespace SmartMall.API.Migrations
 
             modelBuilder.Entity("SmartMall.API.Models.Promotion", b =>
                 {
-                    b.HasOne("SmartMall.API.Models.Shop", "Shop")
+                    b.HasOne("SmartMall.API.Models.Category", "Category")
                         .WithMany()
-                        .HasForeignKey("ShopId")
+                        .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("SmartMall.API.Models.EntertainmentModel", "Entertainment")
+                        .WithMany()
+                        .HasForeignKey("EntertainmentId");
+
+                    b.HasOne("SmartMall.API.Models.FoodDining", "FoodDining")
+                        .WithMany()
+                        .HasForeignKey("FoodDiningId");
+
+                    b.HasOne("SmartMall.API.Models.Shop", "Shop")
+                        .WithMany()
+                        .HasForeignKey("ShopId");
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Entertainment");
+
+                    b.Navigation("FoodDining");
 
                     b.Navigation("Shop");
                 });
