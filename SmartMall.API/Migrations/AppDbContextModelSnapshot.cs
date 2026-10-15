@@ -362,6 +362,26 @@ namespace SmartMall.API.Migrations
                     b.ToTable("ParkingFloors");
                 });
 
+            modelBuilder.Entity("SmartMall.API.Models.ParkingRate", b =>
+                {
+                    b.Property<int>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("id"));
+
+                    b.Property<decimal>("RatePerHour")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("VehicleType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("id");
+
+                    b.ToTable("parkingRates", (string)null);
+                });
+
             modelBuilder.Entity("SmartMall.API.Models.ParkingSession", b =>
                 {
                     b.Property<int>("Id")
@@ -617,24 +637,20 @@ namespace SmartMall.API.Migrations
 
             modelBuilder.Entity("SmartMall.API.Models.ParkingSlot", b =>
                 {
-                    b.HasOne("SmartMall.API.Models.ParkingZone", "ParkingZone")
+                    b.HasOne("SmartMall.API.Models.ParkingZone", null)
                         .WithMany()
                         .HasForeignKey("ParkingZoneId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("ParkingZone");
                 });
 
             modelBuilder.Entity("SmartMall.API.Models.ParkingZone", b =>
                 {
-                    b.HasOne("SmartMall.API.Models.ParkingFloor", "ParkingFloor")
+                    b.HasOne("SmartMall.API.Models.ParkingFloor", null)
                         .WithMany()
                         .HasForeignKey("ParkingFloorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("ParkingFloor");
                 });
 
             modelBuilder.Entity("SmartMall.API.Models.Promotion", b =>
