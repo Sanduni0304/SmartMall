@@ -114,9 +114,7 @@ namespace SmartMall.Kiosk
         }
     }
 
-    // -------------------------------------------------------------
-    // Placed right here at the bottom, just like your Shops module!
-    // -------------------------------------------------------------
+   
     public class FoodDiningDTO
     {
         public int Id { get; set; }
@@ -130,5 +128,8 @@ namespace SmartMall.Kiosk
 
         public string CategoryName { get; set; } = string.Empty;
         public string LocationText { get; set; } = string.Empty;
+
+        public double MapX { get; set; }
+        public double MapY { get; set; }
     }
 }

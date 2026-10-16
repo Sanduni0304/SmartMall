@@ -97,10 +97,7 @@ namespace SmartMall.Kiosk
         }
     }
 
-    // -------------------------------------------------------------
-    // DTO placed OUTSIDE the window class, but INSIDE the namespace
-    // Matches your Supabase columns exactly (Hours, Hotline)
-    // -------------------------------------------------------------
+  
     public class KioskEntertainmentDTO
     {
         public int Id { get; set; }
@@ -115,5 +112,8 @@ namespace SmartMall.Kiosk
 
         public string CategoryName { get; set; } = string.Empty;
         public string LocationText { get; set; } = string.Empty;
+
+        public double MapX { get; set; }
+        public double MapY { get; set; }
     }
 }

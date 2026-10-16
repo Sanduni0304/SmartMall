@@ -95,6 +95,9 @@ namespace SmartMall.API.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("MapNodeId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -111,6 +114,8 @@ namespace SmartMall.API.Migrations
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("FloorId");
+
+                    b.HasIndex("MapNodeId");
 
                     b.ToTable("Entertainment");
                 });
@@ -191,6 +196,9 @@ namespace SmartMall.API.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("MapNodeId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -208,6 +216,8 @@ namespace SmartMall.API.Migrations
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("FloorId");
+
+                    b.HasIndex("MapNodeId");
 
                     b.ToTable("FoodDining");
                 });
@@ -519,9 +529,15 @@ namespace SmartMall.API.Migrations
                         .WithMany()
                         .HasForeignKey("FloorId");
 
+                    b.HasOne("SmartMall.API.Models.MapNode", "MapNode")
+                        .WithMany()
+                        .HasForeignKey("MapNodeId");
+
                     b.Navigation("Category");
 
                     b.Navigation("Floor");
+
+                    b.Navigation("MapNode");
                 });
 
             modelBuilder.Entity("SmartMall.API.Models.Facility", b =>
@@ -549,9 +565,15 @@ namespace SmartMall.API.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SmartMall.API.Models.MapNode", "MapNode")
+                        .WithMany()
+                        .HasForeignKey("MapNodeId");
+
                     b.Navigation("Category");
 
                     b.Navigation("Floor");
+
+                    b.Navigation("MapNode");
                 });
 
             modelBuilder.Entity("SmartMall.API.Models.MapNode", b =>

@@ -31,17 +31,23 @@ namespace SmartMall.Kiosk
 
         private void NavigateButton_Click(object sender, RoutedEventArgs e)
         {
-            // Grab the shop data currently bound to this popup
-            if (this.DataContext is KioskShopDTO currentShop)
+            // Grab the food/dining data currently bound to this popup
+            if (this.DataContext is FoodDiningDTO currentItem)
             {
-                // If MapX/MapY aren't in your DB yet, this falls back to Nike's (613, 326) coordinates
-                double destX = currentShop.MapX > 0 ? currentShop.MapX : 613;
-                double destY = currentShop.MapY > 0 ? currentShop.MapY : 326;
-
-                // Open the Map Window and draw the path!
-                MapNavigationWindow mapWindow = new MapNavigationWindow(currentShop.Name, destX, destY);
-                mapWindow.ShowDialog();
+                // Check if the restaurant actually has coordinates in the database
+                if (currentItem.MapX > 0 && currentItem.MapY > 0)
+                {
+                    // Pass the unique X and Y to the map window
+                    MapNavigationWindow mapWindow = new MapNavigationWindow(currentItem.Name, currentItem.MapX, currentItem.MapY);
+                    mapWindow.ShowDialog();
+                }
+                else
+                {
+                    // Show a warning if the database hasn't been updated for this location yet
+                    MessageBox.Show("Navigation coordinates have not been set up for this location yet in the database.", "Route Not Available", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
             }
         }
     }
+
 }

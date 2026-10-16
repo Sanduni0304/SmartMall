@@ -26,5 +26,9 @@ namespace SmartMall.API.DTOs
         // Related Navigation / Joined Objects
         public CategoryDTO? Category { get; set; }
         public FloorDTO? Floor { get; set; }
+
+        public int? MapNodeId { get; set; }
+        public double MapX { get; set; }
+        public double MapY { get; set; }
     }
 }

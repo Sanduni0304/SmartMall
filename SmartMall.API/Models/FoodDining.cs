@@ -16,6 +16,9 @@
         public int CategoryId { get; set; }
         public Category? Category { get; set; }
 
+        public int? MapNodeId { get; set; }
+        public MapNode? MapNode { get; set; }
+
         public string OpenTime { get; set; } = string.Empty;
         public string CloseTime { get; set; } = string.Empty;
         public string HotlineNumber { get; set; } = string.Empty;

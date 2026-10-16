@@ -29,9 +29,22 @@ namespace SmartMall.Kiosk
 
         private void NavigateButton_Click(object sender, RoutedEventArgs e)
         {
-            // Future navigation logic
-            MessageBox.Show("Navigation routing will start here!", "Navigate");
-            this.Close();
+            // Grab the entertainment data currently bound to this popup
+            if (this.DataContext is KioskEntertainmentDTO currentItem)
+            {
+                // Check if the entertainment venue actually has coordinates in the database
+                if (currentItem.MapX > 0 && currentItem.MapY > 0)
+                {
+                    // Pass the unique X and Y to the map window
+                    MapNavigationWindow mapWindow = new MapNavigationWindow(currentItem.Name, currentItem.MapX, currentItem.MapY);
+                    mapWindow.ShowDialog();
+                }
+                else
+                {
+                    // Show a warning if the database hasn't been updated for this location yet
+                    MessageBox.Show("Navigation coordinates have not been set up for this location yet in the database.", "Route Not Available", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }
         }
     }
 }

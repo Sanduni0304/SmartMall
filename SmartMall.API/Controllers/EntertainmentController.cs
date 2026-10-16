@@ -26,6 +26,7 @@ namespace SmartMall.API.Controllers
             var list = await _context.Entertainment
                 .Include(e => e.Category)
                 .Include(e => e.Floor)
+                .Include(e => e.MapNode) // 1. INCLUDE THE MAPNODES TABLE
                 .ToListAsync();
 
             var dtoList = list.Select(e => new EntertainmentDTO
@@ -35,18 +36,19 @@ namespace SmartMall.API.Controllers
                 Description = e.Description,
                 ImageUrl = e.ImageUrl,
                 UnitNumber = e.UnitNumber,
-
-                // Mapped directly to OpenTime/CloseTime to fix CS0117
                 OpenTime = e.OpenTime,
                 CloseTime = e.CloseTime,
                 Hotline = e.Hotline,
-
-                // The ?? 0 fixes the CS0266 nullable int conversion error
                 FloorId = e.FloorId ?? 0,
                 CategoryId = e.CategoryId ?? 0,
 
                 CategoryName = e.Category?.Name ?? "Uncategorized",
-                LocationText = e.Floor != null ? $"{e.Floor.Name} • {e.UnitNumber}" : e.UnitNumber
+                LocationText = e.Floor != null ? $"{e.Floor.Name} - {e.UnitNumber}" : e.UnitNumber,
+
+                // 2. MAP THE COORDINATES
+                MapNodeId = e.MapNodeId,
+                MapX = e.MapNode != null ? e.MapNode.X : 0,
+                MapY = e.MapNode != null ? e.MapNode.Y : 0
             }).ToList();
 
             return Ok(dtoList);
@@ -58,6 +60,7 @@ namespace SmartMall.API.Controllers
             var item = await _context.Entertainment
                 .Include(e => e.Category)
                 .Include(e => e.Floor)
+                .Include(e => e.MapNode) // 1. INCLUDE THE MAPNODES TABLE
                 .FirstOrDefaultAsync(e => e.Id == id);
 
             if (item == null) return NotFound();
@@ -74,8 +77,14 @@ namespace SmartMall.API.Controllers
                 Hotline = item.Hotline,
                 FloorId = item.FloorId ?? 0,
                 CategoryId = item.CategoryId ?? 0,
+
                 CategoryName = item.Category?.Name ?? "Uncategorized",
-                LocationText = item.Floor != null ? $"{item.Floor.Name} • {item.UnitNumber}" : item.UnitNumber
+                LocationText = item.Floor != null ? $"{item.Floor.Name} - {item.UnitNumber}" : item.UnitNumber,
+
+                // 2. MAP THE COORDINATES
+                MapNodeId = item.MapNodeId,
+                MapX = item.MapNode != null ? item.MapNode.X : 0,
+                MapY = item.MapNode != null ? item.MapNode.Y : 0
             });
         }
 
@@ -93,7 +102,8 @@ namespace SmartMall.API.Controllers
                 CloseTime = dto.CloseTime,
                 Hotline = dto.Hotline,
                 FloorId = dto.FloorId,
-                CategoryId = dto.CategoryId
+                CategoryId = dto.CategoryId,
+                MapNodeId = dto.MapNodeId // ADDED MAPNODEID
             };
 
             _context.Entertainment.Add(item);
@@ -121,6 +131,7 @@ namespace SmartMall.API.Controllers
             item.Hotline = dto.Hotline;
             item.FloorId = dto.FloorId;
             item.CategoryId = dto.CategoryId;
+            item.MapNodeId = dto.MapNodeId; // ADDED MAPNODEID
 
             await _context.SaveChangesAsync();
             return NoContent();
