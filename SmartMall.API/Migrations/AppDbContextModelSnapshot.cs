@@ -379,7 +379,7 @@ namespace SmartMall.API.Migrations
 
                     b.HasKey("id");
 
-                    b.ToTable("parkingRates", (string)null);
+                    b.ToTable("ParkingRates", (string)null);
                 });
 
             modelBuilder.Entity("SmartMall.API.Models.ParkingSession", b =>
