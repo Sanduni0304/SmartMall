@@ -77,7 +77,6 @@ namespace SmartMall.API.Migrations
                         .HasColumnType("integer");
 
                     b.Property<string>("CloseTime")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Description")
@@ -92,7 +91,6 @@ namespace SmartMall.API.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("ImageUrl")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int?>("MapNodeId")
@@ -103,7 +101,6 @@ namespace SmartMall.API.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("OpenTime")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("UnitNumber")
@@ -115,39 +112,9 @@ namespace SmartMall.API.Migrations
 
                     b.HasIndex("FloorId");
 
-                    b.ToTable("Entertainment");
+                    b.HasIndex("MapNodeId");
 
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            CategoryId = 1,
-                            Description = "3D & IMAX Cinema",
-                            FloorId = 3,
-                            Hotline = "0112345678",
-                            Hours = "10 AM - 10 PM",
-                            Name = "Movie Theaters"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            CategoryId = 2,
-                            Description = "Arcade & VR Games",
-                            FloorId = 3,
-                            Hotline = "0112345679",
-                            Hours = "09 AM - 11 PM",
-                            Name = "Gaming Zone"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            CategoryId = 3,
-                            Description = "Fun zone for toddlers",
-                            FloorId = 2,
-                            Hotline = "0112345680",
-                            Hours = "09 AM - 08 PM",
-                            Name = "Kids Play Area"
-                        });
+                    b.ToTable("Entertainment");
                 });
 
             modelBuilder.Entity("SmartMall.API.Models.Facility", b =>
