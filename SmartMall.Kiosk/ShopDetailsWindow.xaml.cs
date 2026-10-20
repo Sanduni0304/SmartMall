@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SmartMall.API.DTOs;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Windows;
@@ -30,21 +31,21 @@ namespace SmartMall.Kiosk
 
         private void NavigateButton_Click(object sender, RoutedEventArgs e)
         {
-            if (this.DataContext is KioskShopDTO currentShop)
+            // Retrieve the shop data from the DataContext
+            var currentShop = this.DataContext as KioskShopDTO;
+
+            if (currentShop == null || currentShop.MapNodeId == null || currentShop.MapNodeId == 0)
             {
-                // Check if the shop actually has coordinates in the database
-                if (currentShop.MapX > 0 && currentShop.MapY > 0)
-                {
-                    // Pass the unique X and Y to the map window
-                    MapNavigationWindow mapWindow = new MapNavigationWindow(currentShop.Name, currentShop.MapX, currentShop.MapY);
-                    mapWindow.ShowDialog();
-                }
-                else
-                {
-                    // Show a warning if the database hasn't been updated for this shop yet
-                    MessageBox.Show("Navigation coordinates have not been set up for this shop yet in the database.", "Route Not Available", MessageBoxButton.OK, MessageBoxImage.Warning);
-                }
+                MessageBox.Show("Navigation coordinates have not been set up for this shop yet.", "Route Not Available", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
             }
+
+            // Pass the MapNodeId to the MapNavigationWindow
+            Window mapWindow = WindowFactory.CreateMapWindow(currentShop.Name, currentShop.MapNodeId.Value);
+            mapWindow.Show();
+
+            // Optional: Close the details window after opening the map
+            this.Close();
         }
     }
 }

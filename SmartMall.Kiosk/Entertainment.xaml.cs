@@ -115,5 +115,6 @@ namespace SmartMall.Kiosk
 
         public double MapX { get; set; }
         public double MapY { get; set; }
+        public int? MapNodeId { get; set; }
     }
 }
