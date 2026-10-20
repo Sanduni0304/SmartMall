@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Net.Http;
-using System.Net.Http.Json;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
@@ -71,19 +70,10 @@ namespace SmartMall.Kiosk
                 {
                     string type = rate.VehicleType?.Trim() ?? string.Empty;
 
-                    string icon = type.ToLowerInvariant() switch
-                    {
-                        "car" => "🚗",
-                        "bike" => "🏍️",
-                        "van" => "🚐",
-                        _ => "🚘"
-                    };
-
                     _rates.Add(new ParkingRateCard
                     {
                         VehicleType = type,
-                        RatePerHour = rate.RatePerHour,
-                        VehicleIcon = icon
+                        RatePerHour = rate.RatePerHour
                     });
                 }
 
@@ -156,9 +146,6 @@ namespace SmartMall.Kiosk
             public string VehicleType { get; set; } = string.Empty;
 
             public decimal RatePerHour { get; set; }
-
-            public string VehicleIcon { get; set; } = "🚘";
         }
     }
 }
-
