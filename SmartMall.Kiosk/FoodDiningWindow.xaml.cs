@@ -1,5 +1,7 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Windows;
@@ -63,7 +65,7 @@ namespace SmartMall.Kiosk
             if (_allFoodOptions == null || !IsLoaded) return;
 
             var searchText = SearchBox.Text?.ToLower() ?? "";
-            if (searchText == "Search for a restaurant...") searchText = "";
+            if (searchText == "search for a restaurant...") searchText = "";
 
             var selectedCategory = CategoryList.SelectedItem as KioskCategoryDTO;
 
@@ -112,9 +114,7 @@ namespace SmartMall.Kiosk
         }
     }
 
-    // -------------------------------------------------------------
-    // Placed right here at the bottom, just like your Shops module!
-    // -------------------------------------------------------------
+   
     public class FoodDiningDTO
     {
         public int Id { get; set; }
@@ -128,5 +128,9 @@ namespace SmartMall.Kiosk
 
         public string CategoryName { get; set; } = string.Empty;
         public string LocationText { get; set; } = string.Empty;
+        public int? MapNodeId { get; set; }
+
+        public double MapX { get; set; }
+        public double MapY { get; set; }
     }
 }

@@ -10,6 +10,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Images\mall_map.jpeg" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.12" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.12" />
     <PackageReference Include="Supabase" Version="8.3.1" />
@@ -17,6 +21,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SmartMall.API\SmartMall.API.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\mall_map.jpeg">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
   </ItemGroup>
 
 </Project>

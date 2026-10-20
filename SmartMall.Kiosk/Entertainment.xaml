@@ -38,8 +38,10 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="🔍" FontSize="28" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,20,0"/>
-                    <!-- Hooked up to the new clean C# events -->
+
+                    <!-- Hooked up to SearchBox_GotFocus and SearchBox_TextChanged -->
                     <TextBox x:Name="SearchBox" Grid.Column="1" Text="Search for entertainment..." FontSize="24" Foreground="#94A3B8" VerticalAlignment="Center" BorderThickness="0" Background="Transparent" GotFocus="SearchBox_GotFocus" TextChanged="SearchBox_TextChanged"/>
+
                     <Border Grid.Column="2" Background="#F8F9FA" BorderBrush="#E2E8F0" BorderThickness="2" Width="60" Height="60" CornerRadius="30" Cursor="Hand" HorizontalAlignment="Right">
                         <TextBlock Text="≡" FontSize="32" FontWeight="Bold" Foreground="#0A192F" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-5,0,0"/>
                     </Border>
@@ -96,6 +98,7 @@
                                     <ColumnDefinition Width="80"/>
                                 </Grid.ColumnDefinitions>
 
+                                <!-- Binds ImageUrl from Supabase -->
                                 <Border Grid.Column="0" Width="120" Height="120" CornerRadius="12" Background="#F1F5F9" ClipToBounds="True">
                                     <Image Source="{Binding ImageUrl}" Stretch="UniformToFill"/>
                                 </Border>

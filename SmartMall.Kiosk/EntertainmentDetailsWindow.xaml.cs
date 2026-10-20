@@ -1,14 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using SmartMall.API.DTOs;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace SmartMall.Kiosk
 {
@@ -29,9 +20,21 @@ namespace SmartMall.Kiosk
 
         private void NavigateButton_Click(object sender, RoutedEventArgs e)
         {
-            // Future navigation logic
-            MessageBox.Show("Navigation routing will start here!", "Navigate");
-            this.Close();
+            // 1. Cast to KioskEntertainmentDTO instead of KioskShopDTO
+            if (this.DataContext is KioskEntertainmentDTO currentEntertainment)
+            {
+                // 2. Check if the venue has a valid map node assigned
+                if (currentEntertainment.MapNodeId.HasValue && currentEntertainment.MapNodeId.Value > 0)
+                {
+                    // 3. Pass the Name, Kiosk Start Node (18), and Destination Node
+                    MapNavigationWindow mapWindow = new MapNavigationWindow(currentEntertainment.Name, 18, currentEntertainment.MapNodeId.Value);
+                    mapWindow.ShowDialog();
+                }
+                else
+                {
+                    MessageBox.Show("Navigation coordinates have not been set up for this entertainment venue yet.", "Route Not Available", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }
         }
     }
 }

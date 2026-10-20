@@ -1,0 +1,168 @@
+﻿<Window x:Class="SmartMall.Kiosk.PromotionsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Promotions &amp; Offers"
+        Width="1920" Height="1080"
+        WindowState="Maximized"
+        WindowStyle="None"
+        Background="#F2F8FD">
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="95"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- SmartMall header -->
+        <Border Grid.Row="0"
+                Background="#06458D"
+                CornerRadius="18,18,0,0"
+                Padding="30,15">
+            <DockPanel>
+                <TextBlock Text="▮ SmartMall"
+                           Foreground="White"
+                           FontSize="34"
+                           FontWeight="Bold"
+                           VerticalAlignment="Center"/>
+                <TextBlock Text="Promotions &amp; Offers"
+                           Foreground="White"
+                           FontSize="27"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Right"
+                           DockPanel.Dock="Right"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Main content -->
+        <Border Grid.Row="1"
+                Background="#F9FCFF"
+                BorderBrush="#D9ECFC"
+                BorderThickness="1"
+                CornerRadius="0,0,18,18"
+                Padding="28">
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="65"/>
+                    <RowDefinition Height="90"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="65"/>
+                </Grid.RowDefinitions>
+
+                <!-- Page title -->
+                <Grid Grid.Row="0">
+                    <TextBlock Text="Promotions &amp; Offers"
+                               FontSize="34"
+                               FontWeight="Bold"
+                               Foreground="#102D70"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+
+                    <Button Content="‹ Back"
+                            Width="125"
+                            Height="48"
+                            HorizontalAlignment="Left"
+                            FontSize="22"
+                            Foreground="#0752A0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Click="BackButton_Click"/>
+                </Grid>
+
+                <!-- Dynamic categories -->
+                <ScrollViewer Grid.Row="1"
+                              HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled"
+                              Margin="0,12,0,12">
+                    <StackPanel x:Name="CategoryButtonsPanel"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Center"/>
+                </ScrollViewer>
+
+                <!-- Promotion cards populated by the API -->
+                <ScrollViewer Grid.Row="2"
+                              VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="PromotionsList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="White"
+                                        BorderBrush="#DCEEFF"
+                                        BorderThickness="1"
+                                        CornerRadius="24"
+                                        Padding="20"
+                                        Margin="0,5,0,12"
+                                        Cursor="Hand"
+                                        MouseLeftButtonUp="PromotionCard_MouseLeftButtonUp">
+
+                                    <Grid MinHeight="150">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="200"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="220"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Optional promotion image -->
+                                        <Border Grid.Column="0"
+                                                Background="#EAF2FC"
+                                                CornerRadius="18"
+                                                ClipToBounds="True">
+                                            <Image Source="{Binding ImageUrl}"
+                                                   Stretch="UniformToFill"/>
+                                        </Border>
+
+                                        <!-- Promotion information -->
+                                        <StackPanel Grid.Column="1"
+                                                    Margin="25,5,15,5"
+                                                    VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}"
+                                                       FontSize="29"
+                                                       FontWeight="Bold"
+                                                       Foreground="#102D70"
+                                                       TextWrapping="Wrap"/>
+
+                                            <TextBlock Text="{Binding Description}"
+                                                       FontSize="23"
+                                                       Foreground="#35577E"
+                                                       Margin="0,8,0,8"
+                                                       TextWrapping="Wrap"/>
+
+                                            <TextBlock FontSize="20"
+                                                       Foreground="#7889A1">
+                                                <Run Text="Valid until "/>
+                                                <Run Text="{Binding ValidUntil,
+                                                    StringFormat={}{0:dd MMM yyyy}}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <!-- Category label from API data -->
+                                        <Border Grid.Column="2"
+                                                Background="#FFE1E8"
+                                                CornerRadius="22"
+                                                Padding="15,10"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Top">
+                                            <TextBlock
+                                                Text="{Binding Category.CategoryType}"
+                                                FontSize="21"
+                                                Foreground="#D92755"
+                                                TextWrapping="Wrap"
+                                                TextAlignment="Center"/>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Status and navigation -->
+                <TextBlock x:Name="StatusText"
+                           Grid.Row="3"
+                           Text="Loading promotions..."
+                           FontSize="17"
+                           Foreground="#64758B"
+                           VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

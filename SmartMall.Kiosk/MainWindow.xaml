@@ -124,7 +124,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- Top Hero Image Placeholder -->
-                <Border Grid.Row="0" Background="#E2E8F0" CornerRadius="8" Margin="0,0,0,20">
+                <Border Grid.Row="0" Background="#E2E8F0" CornerRadius="8" Margin="0,0,0,10">
                     <TextBlock Text="[ ZARA Hero Image Placeholder ]" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#94A3B8" FontSize="20"/>
                 </Border>
 
@@ -152,18 +152,55 @@
         </Grid>
 
         <!-- 3. FOOTER NAV (5 Icons) -->
+        <!--
         <Border Grid.Row="1" Background="#F8F9FA" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="0,20" Margin="0,865,0,0" Grid.RowSpan="2">
+        -->
+
+        <Border Grid.Row="2"
+        Background="#F8F9FA"
+        BorderBrush="#E2E8F0"
+        BorderThickness="0,1,0,0"
+        Padding="0,10">
+
+
             <UniformGrid Columns="5">
                 <StackPanel HorizontalAlignment="Center" Cursor="Hand">
                     <TextBlock Text="🚻" FontSize="36" HorizontalAlignment="Center"/>
                     <TextBlock Text="Facilities" FontSize="14" FontWeight="SemiBold" Foreground="#475569" Margin="0,5,0,0"/>
                 </StackPanel>
 
+                
+                <!-- 
                 <StackPanel HorizontalAlignment="Center" Cursor="Hand">
                     <TextBlock Text="🏷️" FontSize="36" HorizontalAlignment="Center"/>
                     <TextBlock Text="Promotions" FontSize="14" FontWeight="SemiBold" Foreground="#475569" Margin="0,5,0,0" HorizontalAlignment="Center"/>
                     <TextBlock Text="&amp; Offers" FontSize="14" FontWeight="SemiBold" Foreground="#475569" HorizontalAlignment="Center"/>
                 </StackPanel>
+          -->
+
+
+                <Button Background="Transparent"
+        BorderThickness="0"
+        Cursor="Hand"
+        Click="PromotionsButton_Click">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="🏷️"
+                   FontSize="36"
+                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="Promotions"
+                   FontSize="14"
+                   FontWeight="SemiBold"
+                   Foreground="#475569"
+                   Margin="0,5,0,0"
+                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="&amp; Offers"
+                   FontSize="14"
+                   FontWeight="SemiBold"
+                   Foreground="#475569"
+                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
 
                 <StackPanel HorizontalAlignment="Center" Cursor="Hand">
                     <TextBlock Text="ℹ️" FontSize="36" HorizontalAlignment="Center"/>

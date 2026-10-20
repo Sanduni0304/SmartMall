@@ -1,14 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using SmartMall.API.DTOs;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace SmartMall.Kiosk
 {
@@ -31,9 +22,21 @@ namespace SmartMall.Kiosk
 
         private void NavigateButton_Click(object sender, RoutedEventArgs e)
         {
-            // You can add your wayfinding/map routing logic here in the future
-            MessageBox.Show("Navigation routing will start here!", "Navigate");
-            this.Close();
+            // 1. Cast to FoodDiningDTO instead of KioskShopDTO
+            if (this.DataContext is FoodDiningDTO currentFood)
+            {
+                // 2. Check if the restaurant has a valid map node assigned
+                if (currentFood.MapNodeId.HasValue && currentFood.MapNodeId.Value > 0)
+                {
+                    // 3. Pass the Name, Kiosk Start Node (18), and Destination Node
+                    MapNavigationWindow mapWindow = new MapNavigationWindow(currentFood.Name, 18, currentFood.MapNodeId.Value);
+                    mapWindow.ShowDialog();
+                }
+                else
+                {
+                    MessageBox.Show("Navigation coordinates have not been set up for this restaurant yet.", "Route Not Available", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }
         }
     }
 }

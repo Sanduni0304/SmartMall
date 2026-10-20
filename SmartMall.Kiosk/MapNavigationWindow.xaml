@@ -1,127 +1,81 @@
- <Window x:Class="SmartMall.Kiosk.MapNavigationWindow"
+<Window x:Class="SmartMall.Kiosk.MapNavigationWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Map Navigation"
-        Height="650"
-        Width="900"
-        MinHeight="550"
-        MinWidth="750"
-        WindowStartupLocation="CenterScreen"
-        Background="#F3F6FB">
+        Title="Mall Navigation" Height="850" Width="1200"
+        WindowStartupLocation="CenterScreen" WindowStyle="None"
+        AllowsTransparency="True" Background="Transparent">
 
-    <Grid Margin="24">
-        <Grid.RowDefinitions>
+    <Border Background="White" CornerRadius="20" BorderBrush="#CBD5E1" BorderThickness="2" Margin="20">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="30" ShadowDepth="5" Opacity="0.2"/>
+        </Border.Effect>
+
+        <Grid Margin="30">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+            </Grid.RowDefinitions>
 
-        <!-- Destination heading -->
-        <Border Grid.Row="0"
-                Background="White"
-                CornerRadius="12"
-                Padding="18"
-                Margin="0,0,0,16">
-            <TextBlock x:Name="DestinationTitle"
-                       Text="Route to Destination"
-                       FontSize="24"
-                       FontWeight="Bold"
-                       Foreground="#17365D"
-                       TextWrapping="Wrap"/>
-        </Border>
+            <!-- 1. Header -->
+            <Grid Grid.Row="0" Margin="0,0,0,20">
+                <StackPanel Orientation="Vertical">
+                    <TextBlock x:Name="DestinationTitle" Text="Navigating to Shop" FontSize="32" FontWeight="Bold" Foreground="#0A192F"/>
+                    <TextBlock Text="🔵 Blue Dot: You Are Here (Kiosk)   |   🔴 Red Dot: Destination" FontSize="18" Foreground="#64748B" Margin="0,5,0,0"/>
+                </StackPanel>
 
-        <!-- Map and route details -->
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
+                <Button HorizontalAlignment="Right" VerticalAlignment="Top" Width="50" Height="50" 
+                        Background="#F1F5F9" BorderThickness="0" Cursor="Hand" Click="CloseButton_Click">
+                    <TextBlock Text="✕" FontSize="26" FontWeight="Bold" Foreground="#475569"/>
+                </Button>
+            </Grid>
+
+            <!-- 2. Content Area (Map + QR Code) -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="2*"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="280"/>
+                </Grid.ColumnDefinitions>
 
-            <!-- Map area -->
-            <Border Grid.Column="0"
-                    Background="White"
-                    CornerRadius="12"
-                    Padding="12"
-                    Margin="0,0,16,0">
+                <!-- Left Column: Interactive Map Canvas -->
+                <Border Grid.Column="0" BorderBrush="#E2E8F0" BorderThickness="2" CornerRadius="12" ClipToBounds="True" Background="#F8FAFC" Margin="0,0,20,0">
+                    <Viewbox Stretch="Uniform">
+                        <!-- Set Canvas Width & Height to match the exact pixel dimensions of your uploaded map image -->
+                        <Canvas Background="Transparent" Height="600" MouseLeftButtonDown="MapCanvas_MouseLeftButtonDown" Width="800" x:Name="MapCanvas">
 
-                <Canvas x:Name="MapCanvas"
-                        Background="#E8EEF5"
-                        ClipToBounds="True">
+                            <!-- Using the Pack URI to ensure the XAML Designer always loads the image -->
+                            <Image Source="pack://application:,,,/SmartMall.Kiosk;component/Images/mall_map.jpeg" Width="800" Height="600" Stretch="Fill"/>
 
-                    <Polyline x:Name="RouteLine"
-                              Stroke="#2878D0"
-                              StrokeThickness="5"
-                              StrokeLineJoin="Round"/>
+                            <!-- The Walking Route Line -->
+                            <Polyline x:Name="RouteLine" 
+                                         Stroke="#2196F3" 
+                                         StrokeThickness="4" 
+                                         StrokeDashArray="2, 2" 
+                                         StrokeLineJoin="Round" />
 
-                    <Ellipse x:Name="KioskPin"
-                             Width="20"
-                             Height="20"
-                             Fill="#2878D0"
-                             Stroke="White"
-                             StrokeThickness="3"/>
+                            <!-- Fixed Kiosk Marker (You Are Here) -->
+                            <Ellipse x:Name="KioskPin" Width="20" Height="20" Fill="#2563EB" Stroke="White" StrokeThickness="3"/>
 
-                    <Ellipse x:Name="DestinationPin"
-                             Width="24"
-                             Height="24"
-                             Fill="#22A06B"
-                             Stroke="White"
-                             StrokeThickness="3"/>
-                </Canvas>
-            </Border>
+                            <!-- Dynamic Shop Marker (Destination) -->
+                            <Ellipse x:Name="DestinationPin" Width="24" Height="24" Fill="#EF4444" Stroke="White" StrokeThickness="3"/>
+                        </Canvas>
+                    </Viewbox>
+                </Border>
 
-            <!-- Route information and QR code -->
-            <Border Grid.Column="1"
-                    Background="White"
-                    CornerRadius="12"
-                    Padding="20">
+                <!-- Right Column: QR Code Sidebar -->
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="Take it with you!" FontSize="24" FontWeight="Bold" Foreground="#0A192F" TextAlignment="Center" Margin="0,0,0,15"/>
 
-                <StackPanel>
-                    <TextBlock Text="Your Route"
-                               FontSize="20"
-                               FontWeight="Bold"
-                               Foreground="#17365D"
-                               Margin="0,0,0,16"/>
+                    <!-- The QR Code Image Container -->
+                    <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="2" CornerRadius="12" Padding="15">
+                        <Image x:Name="QrCodeImage" Width="180" Height="180"/>
+                    </Border>
 
-                    <TextBlock Text="START POINT"
-                               FontSize="12"
-                               FontWeight="Bold"
-                               Foreground="#2878D0"
-                               Margin="0,0,0,5"/>
-
-                    <TextBlock Text="Information Kiosk"
-                               FontSize="15"
-                               TextWrapping="Wrap"
-                               Margin="0,0,0,16"/>
-
-                    <TextBlock Text="DESTINATION"
-                               FontSize="12"
-                               FontWeight="Bold"
-                               Foreground="#22A06B"
-                               Margin="0,0,0,5"/>
-
-                    <TextBlock Text="Follow the blue route line to your destination."
-                               FontSize="14"
-                               Foreground="#526277"
-                               TextWrapping="Wrap"
-                               Margin="0,0,0,20"/>
-
-                    <Separator Margin="0,0,0,16"/>
-
-                    <TextBlock Text="Scan for Navigation"
-                               FontSize="16"
-                               FontWeight="SemiBold"
-                               Foreground="#17365D"
-                               TextWrapping="Wrap"
-                               Margin="0,0,0,12"/>
-
-                    <Image x:Name="QrCodeImage"
-                           Width="180"
-                           Height="180"
-                           Stretch="Uniform"
-                           HorizontalAlignment="Center"/>
+                    <TextBlock Text="Scan with your phone camera for live navigation." FontSize="18" Foreground="#64748B" TextWrapping="Wrap" TextAlignment="Center" Margin="0,15,0,0"/>
                 </StackPanel>
             </Border>
-        </Grid>
+            </Grid>
 
         <!-- Close button -->
         <Button Grid.Row="2"
@@ -134,5 +88,6 @@
                 Foreground="White"
                 FontWeight="SemiBold"
                 Click="CloseButton_Click"/>
-    </Grid>
+        </Grid>
+    </Border>
 </Window>

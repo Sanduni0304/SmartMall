@@ -18,7 +18,7 @@ namespace SmartMall.Kiosk
         {
             InitializeComponent();
             this.Loaded += Entertainment_Loaded;
-            
+            SearchBox.GotFocus += SearchBox_GotFocus;
         }
 
         private async void Entertainment_Loaded(object sender, RoutedEventArgs e)
@@ -30,16 +30,16 @@ namespace SmartMall.Kiosk
                 var entertainmentCategories = allCategories.Where(c => c.CategoryType == "Entertainment").ToList();
                 entertainmentCategories.Insert(0, new KioskCategoryDTO { Id = 0, Name = "All" });
 
-                 CategoryList.ItemsSource = entertainmentCategories;
-                 CategoryList.SelectedIndex = 0;
+                CategoryList.ItemsSource = entertainmentCategories;
+                CategoryList.SelectedIndex = 0;
 
                 // 2. Fetch Entertainment data from your API
                 _allEntertainment = await _httpClient.GetFromJsonAsync<List<KioskEntertainmentDTO>>("api/Entertainment") ?? new List<KioskEntertainmentDTO>();
-                 EntertainmentList.ItemsSource = _allEntertainment; 
+                EntertainmentList.ItemsSource = _allEntertainment;
 
-                // 3. Attach filter events
-                 SearchBox.TextChanged += SearchBox_TextChanged; 
-                 CategoryList.SelectionChanged += CategoryList_SelectionChanged;
+                // 3. Attach filter events after data is loaded
+                SearchBox.TextChanged += SearchBox_TextChanged;
+                CategoryList.SelectionChanged += CategoryList_SelectionChanged;
             }
             catch (Exception ex)
             {
@@ -51,43 +51,44 @@ namespace SmartMall.Kiosk
         {
             if (_allEntertainment == null || !IsLoaded) return;
 
-             var searchText = SearchBox.Text?.ToLower() ?? "";
-             if (searchText == "search...") searchText = "";
+            var searchText = SearchBox.Text?.ToLower() ?? "";
+            if (searchText == "search for entertainment...") searchText = "";
 
-             var selectedCategory = CategoryList.SelectedItem as KioskCategoryDTO;
+            var selectedCategory = CategoryList.SelectedItem as KioskCategoryDTO;
 
-             var filteredList = _allEntertainment.Where(x =>
-                 (x.Name != null && x.Name.ToLower().Contains(searchText))
+            var filteredList = _allEntertainment.Where(x =>
+                (x.Name != null && x.Name.ToLower().Contains(searchText))
                 &&
-                 (selectedCategory == null || selectedCategory.Id == 0 || x.CategoryName == selectedCategory.Name)
-             ).ToList();
+                (selectedCategory == null || selectedCategory.Id == 0 || x.CategoryName == selectedCategory.Name)
+            ).ToList();
 
-             EntertainmentList.ItemsSource = filteredList;
+            EntertainmentList.ItemsSource = filteredList;
         }
 
         private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilters();
         private void CategoryList_SelectionChanged(object sender, SelectionChangedEventArgs e) => ApplyFilters();
 
-        // FACTORY PATTERN ROUTING
+        // FACTORY PATTERN ROUTING (Now uncommented and active!)
         private void EntertainmentList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-             
             if (EntertainmentList.SelectedItem is KioskEntertainmentDTO selectedItem)
             {
+                // Instantiates the details window dynamically via your Factory
                 Window detailsWindow = WindowFactory.CreateEntertainmentDetailsWindow(selectedItem);
                 detailsWindow.Show();
-                EntertainmentList.SelectedItem = null; 
+
+                // Clears the selection so you can click the same item again later
+                EntertainmentList.SelectedItem = null;
             }
-            
         }
 
         private void SearchBox_GotFocus(object sender, RoutedEventArgs e)
         {
-             if (SearchBox.Text == "Search...")
-             {
-                 SearchBox.Text = "";
-                 SearchBox.Foreground = new SolidColorBrush(Colors.Black);
-             }
+            if (SearchBox.Text == "Search for entertainment...")
+            {
+                SearchBox.Text = "";
+                SearchBox.Foreground = new SolidColorBrush(Colors.Black);
+            }
         }
 
         private void Back_Click(object sender, RoutedEventArgs e)
@@ -96,6 +97,7 @@ namespace SmartMall.Kiosk
         }
     }
 
+  
     public class KioskEntertainmentDTO
     {
         public int Id { get; set; }
@@ -104,12 +106,15 @@ namespace SmartMall.Kiosk
         public string ImageUrl { get; set; } = string.Empty;
         public string UnitNumber { get; set; } = string.Empty;
 
-        // UPDATED TO MATCH SUPABASE:
-        public string Hours { get; set; } = string.Empty;
+        public string OpenTime { get; set; } = string.Empty;
+        public string CloseTime { get; set; } = string.Empty;
         public string Hotline { get; set; } = string.Empty;
 
         public string CategoryName { get; set; } = string.Empty;
         public string LocationText { get; set; } = string.Empty;
-    }
 
+        public double MapX { get; set; }
+        public double MapY { get; set; }
+        public int? MapNodeId { get; set; }
+    }
 }

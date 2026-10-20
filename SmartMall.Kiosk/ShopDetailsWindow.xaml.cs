@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SmartMall.API.DTOs;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Windows;
@@ -30,11 +31,21 @@ namespace SmartMall.Kiosk
 
         private void NavigateButton_Click(object sender, RoutedEventArgs e)
         {
-            // A placeholder for the future mall navigation feature
-            if (DataContext is KioskShopDTO shop)
+            // Retrieve the shop data from the DataContext
+            var currentShop = this.DataContext as KioskShopDTO;
+
+            if (currentShop == null || currentShop.MapNodeId == null || currentShop.MapNodeId == 0)
             {
-                MessageBox.Show($"Calculating fastest walking route to {shop.LocationText}...", "Mall Navigation");
+                MessageBox.Show("Navigation coordinates have not been set up for this shop yet.", "Route Not Available", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
             }
+
+            // Pass the MapNodeId to the MapNavigationWindow
+            Window mapWindow = WindowFactory.CreateMapWindow(currentShop.Name, currentShop.MapNodeId.Value);
+            mapWindow.Show();
+
+            // Optional: Close the details window after opening the map
+            this.Close();
         }
     }
 }
