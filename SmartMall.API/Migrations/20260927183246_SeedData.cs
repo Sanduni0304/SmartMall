@@ -47,6 +47,9 @@ namespace SmartMall.API.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            
+            migrationBuilder.Sql("DELETE FROM \"Promotions\";");
+
             migrationBuilder.DeleteData(
                 table: "Categories",
                 keyColumn: "Id",
