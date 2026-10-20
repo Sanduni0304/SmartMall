@@ -1,25 +1,30 @@
-﻿
-using System;
+﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
-using SmartMall.Kiosk.SupabaseModels;
 
 namespace SmartMall.Kiosk
 {
     public partial class ParkingRatesWindow : Window
     {
-        private readonly Supabase.Client _supabase;
+        private static readonly HttpClient _httpClient = new HttpClient
+        {
+            BaseAddress = new Uri("http://localhost:5120/"),
+            Timeout = TimeSpan.FromMinutes(2)
+        };
 
-        private readonly ObservableCollection<ParkingRateCard>
-            _rates = new();
+        private readonly ObservableCollection<ParkingRateCard> _rates = new();
 
-        public ParkingRatesWindow(Supabase.Client supabase)
+        private bool _isLoading;
+
+        public ParkingRatesWindow()
         {
             InitializeComponent();
 
-            _supabase = supabase;
             RatesItems.ItemsSource = _rates;
 
             Loaded += async (_, _) => await LoadRatesAsync();
@@ -27,20 +32,44 @@ namespace SmartMall.Kiosk
 
         private async Task LoadRatesAsync()
         {
+            if (_isLoading)
+                return;
+
+            _isLoading = true;
+
             StatusText.Text = "Loading parking rates...";
             StatusText.Visibility = Visibility.Visible;
             RatesItems.Visibility = Visibility.Collapsed;
 
             try
             {
-                var response =
-                    await _supabase.From<ParkingRateRow>().Get();
+                using HttpResponseMessage response =
+                    await _httpClient.GetAsync("api/Parking/rates");
+
+                string responseBody =
+                    await response.Content.ReadAsStringAsync();
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw new Exception(
+                        $"API Error: {(int)response.StatusCode} " +
+                        $"{response.ReasonPhrase}\n{responseBody}");
+                }
+
+                List<ParkingRateDto>? result =
+                    JsonSerializer.Deserialize<List<ParkingRateDto>>(
+                        responseBody,
+                        new JsonSerializerOptions
+                        {
+                            PropertyNameCaseInsensitive = true
+                        });
 
                 _rates.Clear();
 
-                foreach (var rate in response.Models)
+                foreach (ParkingRateDto rate in
+                         result ?? new List<ParkingRateDto>())
                 {
-                    string type = rate.VehicleType?.Trim() ?? "";
+                    string type = rate.VehicleType?.Trim() ?? string.Empty;
 
                     string icon = type.ToLowerInvariant() switch
                     {
@@ -62,18 +91,42 @@ namespace SmartMall.Kiosk
                 {
                     StatusText.Text =
                         "No parking rates found. Please try again.";
+
+                    StatusText.Visibility = Visibility.Visible;
+                    RatesItems.Visibility = Visibility.Collapsed;
                     return;
                 }
 
                 StatusText.Visibility = Visibility.Collapsed;
                 RatesItems.Visibility = Visibility.Visible;
             }
+            catch (TaskCanceledException)
+            {
+                StatusText.Text =
+                    "Request timed out. Please check that the API is running.";
+
+                StatusText.Visibility = Visibility.Visible;
+                RatesItems.Visibility = Visibility.Collapsed;
+            }
+            catch (HttpRequestException ex)
+            {
+                StatusText.Text =
+                    $"Could not connect to the Parking API.\n\n{ex.Message}";
+
+                StatusText.Visibility = Visibility.Visible;
+                RatesItems.Visibility = Visibility.Collapsed;
+            }
             catch (Exception ex)
             {
                 StatusText.Text =
-                    "Could not load parking rates.\n\n" + ex.Message;
+                    $"Could not load parking rates.\n\n{ex.Message}";
 
                 StatusText.Visibility = Visibility.Visible;
+                RatesItems.Visibility = Visibility.Collapsed;
+            }
+            finally
+            {
+                _isLoading = false;
             }
         }
 
@@ -89,11 +142,23 @@ namespace SmartMall.Kiosk
             Close();
         }
 
+        public class ParkingRateDto
+        {
+            public int Id { get; set; }
+
+            public string VehicleType { get; set; } = string.Empty;
+
+            public decimal RatePerHour { get; set; }
+        }
+
         public class ParkingRateCard
         {
-            public string VehicleType { get; set; } = "";
+            public string VehicleType { get; set; } = string.Empty;
+
             public decimal RatePerHour { get; set; }
+
             public string VehicleIcon { get; set; } = "🚘";
         }
     }
 }
+

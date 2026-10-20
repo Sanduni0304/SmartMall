@@ -1,22 +1,28 @@
 ﻿
-using SmartMall.Kiosk.SupabaseModels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Threading.Tasks;
 using System.Windows;
+using SmartMall.Kiosk.DTOs;
 
 namespace SmartMall.Kiosk
 {
     public partial class ParkingZonesWindow : Window
     {
-        private readonly Supabase.Client _supabase;
+        private static readonly HttpClient _httpClient = new HttpClient
+        {
+            BaseAddress = new Uri("http://localhost:5120/"),
+            Timeout = TimeSpan.FromSeconds(60)
+        };
 
-        public ParkingZonesWindow(Supabase.Client supabase)
+        private bool _isLoading;
+
+        public ParkingZonesWindow()
         {
             InitializeComponent();
-
-            _supabase = supabase;
 
             Loaded += async (sender, e) =>
             {
@@ -26,24 +32,33 @@ namespace SmartMall.Kiosk
 
         private async Task LoadParkingZonesAsync()
         {
+            if (_isLoading)
+                return;
+
+            _isLoading = true;
+
             try
             {
                 StatusText.Text = "Loading parking information...";
 
-                var zonesResponse = await _supabase
-                    .From<ParkingZoneRow>()
-                    .Get();
+                var zonesTask = _httpClient
+                    .GetFromJsonAsync<List<ParkingZoneDto>>(
+                        "api/Parking/zones");
 
-                var slotsResponse = await _supabase
-                    .From<ParkingSlotRow>()
-                    .Get();
+                var slotsTask = _httpClient
+                    .GetFromJsonAsync<List<ParkingSlotDto>>(
+                        "api/Parking/slots");
 
-                var zones = zonesResponse.Models;
-                var slots = slotsResponse.Models;
+                await Task.WhenAll(zonesTask, slotsTask);
 
+                var zones = await zonesTask
+                    ?? new List<ParkingZoneDto>();
+
+                var slots = await slotsTask
+                    ?? new List<ParkingSlotDto>();
 
                 var zoneItems = zones
-                    .OrderBy(zone => zone.Name)
+                    .OrderBy(zone => zone.Name, StringComparer.OrdinalIgnoreCase)
                     .Select(zone =>
                     {
                         var zoneSlots = slots
@@ -51,7 +66,6 @@ namespace SmartMall.Kiosk
                             .ToList();
 
                         int total = zoneSlots.Count;
-
                         int available = zoneSlots.Count(
                             slot => !slot.IsOccupied);
 
@@ -67,7 +81,6 @@ namespace SmartMall.Kiosk
                     })
                     .ToList();
 
-
                 ZonesItemsControl.ItemsSource = zoneItems;
 
                 TotalZonesText.Text = zones.Count.ToString();
@@ -81,15 +94,43 @@ namespace SmartMall.Kiosk
                     ? "No parking zones found."
                     : $"Showing {zones.Count} parking zone(s)";
             }
+            catch (TaskCanceledException)
+            {
+                StatusText.Text = "Parking data request timed out.";
+
+                MessageBox.Show(
+                    "The request to SmartMall.API timed out.\n\n" +
+                    "Check these URLs in your browser:\n" +
+                    "http://localhost:5120/api/Parking/zones\n" +
+                    "http://localhost:5120/api/Parking/slots\n\n" +
+                    "If they work, check the API console for database timeouts.",
+                    "Parking Zones Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+            catch (HttpRequestException ex)
+            {
+                StatusText.Text = "Unable to connect to API.";
+
+                MessageBox.Show(
+                    $"Could not connect to SmartMall.API.\n\n{ex.Message}",
+                    "Parking Zones Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
             catch (Exception ex)
             {
                 StatusText.Text = "Unable to load parking information.";
 
                 MessageBox.Show(
                     $"Could not load parking zones.\n\n{ex.Message}",
-                    "Parking Error",
+                    "Parking Zones Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
+            }
+            finally
+            {
+                _isLoading = false;
             }
         }
 

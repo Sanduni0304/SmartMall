@@ -1,30 +1,42 @@
 ﻿
 using System.Windows;
+using System.Windows.Input;
 
 namespace SmartMall.Kiosk
 {
     public partial class FindYourCarWindow : Window
     {
-        public string LicensePlate { get; private set; } = "";
+        public string LicensePlate { get; private set; } = string.Empty;
 
         public FindYourCarWindow()
         {
             InitializeComponent();
-            Loaded += (_, _) => PlateTextBox.Focus();
+
+            Loaded += FindYourCarWindow_Loaded;
         }
 
-        private void Find_Click(object sender, RoutedEventArgs e)
+        private void FindYourCarWindow_Loaded(object sender, RoutedEventArgs e)
         {
-            string plate = PlateTextBox.Text.Trim();
+            LicensePlateTextBox.Focus();
+        }
+
+        private void Search_Click(object sender, RoutedEventArgs e)
+        {
+            string plate = LicensePlateTextBox.Text.Trim();
 
             if (string.IsNullOrWhiteSpace(plate))
             {
-                ErrorText.Text = "Please enter your vehicle number plate.";
-                PlateTextBox.Focus();
+                ValidationText.Text =
+                    "Please enter your vehicle number plate.";
+
+                LicensePlateTextBox.Focus();
                 return;
             }
 
-            LicensePlate = plate;
+            ValidationText.Text = string.Empty;
+
+            LicensePlate = plate.ToUpperInvariant();
+
             DialogResult = true;
         }
 
@@ -34,3 +46,4 @@ namespace SmartMall.Kiosk
         }
     }
 }
+
