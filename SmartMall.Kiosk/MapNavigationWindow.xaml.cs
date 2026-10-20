@@ -5,21 +5,13 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 using QRCoder;
 using SmartMall.Kiosk.Navigation; // Brings in your PathfindingEngine
 
-
 namespace SmartMall.Kiosk
 {
-    /// <summary>
-    /// Interaction logic for MapNavigationWindow.xaml
-    /// </summary>
     public partial class MapNavigationWindow : Window
     {
         private readonly HttpClient _httpClient = new HttpClient { BaseAddress = new Uri("https://localhost:7006/") };
@@ -36,7 +28,6 @@ namespace SmartMall.Kiosk
         {
             InitializeComponent();
             DestinationTitle.Text = $"Route to {targetName}";
-            DrawNavigationRoute(targetX, targetY);
 
             _kioskNodeId = kioskNodeId;
             _destinationNodeId = destinationNodeId;
@@ -106,11 +97,9 @@ namespace SmartMall.Kiosk
             QRCodeGenerator qrGenerator = new QRCodeGenerator();
             QRCodeData qrCodeData = qrGenerator.CreateQrCode(payloadUrl, QRCodeGenerator.ECCLevel.Q);
 
-            // PngByteQRCode is best for WPF so you don't need System.Drawing.Common
             PngByteQRCode qrCode = new PngByteQRCode(qrCodeData);
             byte[] qrCodeAsPngByteArr = qrCode.GetGraphic(20);
 
-            // Convert the byte array into a WPF BitmapImage
             using (MemoryStream ms = new MemoryStream(qrCodeAsPngByteArr))
             {
                 BitmapImage image = new BitmapImage();
@@ -119,11 +108,8 @@ namespace SmartMall.Kiosk
                 image.StreamSource = ms;
                 image.EndInit();
 
-                // Assign it to the UI
                 QrCodeImage.Source = image;
             }
-
-
         }
 
         private void CloseButton_Click(object sender, RoutedEventArgs e)
