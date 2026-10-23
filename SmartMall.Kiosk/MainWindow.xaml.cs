@@ -10,7 +10,6 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Net.Http;
 using System.Net.Http.Json;
-using System.Windows;
 
 
 namespace SmartMall.Kiosk
@@ -46,5 +45,10 @@ namespace SmartMall.Kiosk
             // this.Close(); 
         }
 
+        private void FindFacilitiesButton_Click(object sender, RoutedEventArgs e)
+        {
+            Facilities facilitiesWindow = new Facilities();
+            facilitiesWindow.Show();
+        }
     }
 }

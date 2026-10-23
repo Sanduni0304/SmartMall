@@ -1,0 +1,194 @@
+﻿<Window x:Class="SmartMall.Kiosk.FacilitiesDetailsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Facilities Details"
+        Height="750"
+        Width="1000"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent">
+
+    <!-- Modal Background -->
+    <Border Background="White"
+            CornerRadius="20"
+            BorderBrush="#E2E8F0"
+            BorderThickness="2"
+            Margin="20">
+
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="30"
+                              ShadowDepth="5"
+                              Opacity="0.2"/>
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Close Button -->
+            <Button Grid.Row="0"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="20"
+                    Width="50"
+                    Height="50"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Click="CloseButton_Click">
+
+                <TextBlock Text="✕"
+                           FontSize="30"
+                           FontWeight="Bold"
+                           Foreground="#94A3B8"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+            </Button>
+
+            <!-- Content Area -->
+            <Grid Grid.Row="1" Margin="50,10,50,50">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="350"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Facility Image -->
+                <Border Grid.Column="0"
+                        Width="300"
+                        Height="300"
+                        CornerRadius="15"
+                        VerticalAlignment="Top"
+                        Background="#F1F5F9"
+                        ClipToBounds="True">
+
+                    <Image Source="{Binding ImageUrl}"
+                           Stretch="UniformToFill"/>
+                </Border>
+
+                <!-- Facility Details -->
+                <StackPanel Grid.Column="1" Margin="30,0,0,0">
+
+                    <TextBlock Text="{Binding Name}"
+                               FontSize="40"
+                               FontWeight="Bold"
+                               Foreground="#0A192F"
+                               TextWrapping="Wrap"/>
+
+                    <TextBlock Text="{Binding CategoryName}"
+                               FontSize="24"
+                               FontWeight="SemiBold"
+                               Foreground="#F59E0B"
+                               Margin="0,10,0,20"/>
+
+                    <!-- Location -->
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,0,0,15">
+                        <TextBlock Text="📍 Location:"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="#475569"
+                                   Width="130"/>
+
+                        <TextBlock Text="{Binding LocationText}"
+                                   FontSize="18"
+                                   Foreground="#0A192F"
+                                   TextWrapping="Wrap"
+                                   Width="300"/>
+                    </StackPanel>
+
+                    <!-- Open Time -->
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,0,0,15">
+                        <TextBlock Text="🕒 Open:"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="#475569"
+                                   Width="130"/>
+
+                        <TextBlock Text="{Binding OpenTime}"
+                                   FontSize="18"
+                                   Foreground="#0A192F"/>
+                    </StackPanel>
+
+                    <!-- Close Time -->
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,0,0,15">
+                        <TextBlock Text="🚪 Close:"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="#475569"
+                                   Width="130"/>
+
+                        <TextBlock Text="{Binding CloseTime}"
+                                   FontSize="18"
+                                   Foreground="#0A192F"/>
+                    </StackPanel>
+
+                    <!-- Hotline -->
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,0,0,25">
+                        <TextBlock Text="📞 Hotline:"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="#475569"
+                                   Width="130"/>
+
+                        <TextBlock Text="{Binding HotlineNumber}"
+                                   FontSize="18"
+                                   Foreground="#0A192F"/>
+                    </StackPanel>
+
+                    <!-- Description -->
+                    <TextBlock Text="Description"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               Foreground="#0A192F"
+                               Margin="0,0,0,10"/>
+
+                    <TextBlock Text="{Binding Description}"
+                               FontSize="18"
+                               Foreground="#64748B"
+                               TextWrapping="Wrap"
+                               LineHeight="26"/>
+
+                    <!-- Navigation Button -->
+                    <Button Click="NavigateButton_Click"
+                            Background="#F59E0B"
+                            Foreground="White"
+                            FontSize="22"
+                            FontWeight="Bold"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Margin="0,30,0,0"
+                            Height="65">
+
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}"
+                                        CornerRadius="8">
+
+                                    <StackPanel Orientation="Horizontal"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center">
+
+                                        <TextBlock Text="🗺️"
+                                                   FontSize="26"
+                                                   Margin="0,0,12,0"
+                                                   VerticalAlignment="Center"/>
+
+                                        <TextBlock Text="Navigate Here"
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

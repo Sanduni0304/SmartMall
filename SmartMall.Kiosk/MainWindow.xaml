@@ -79,6 +79,7 @@
                             <TextBlock Text="→" FontSize="24" Foreground="White" HorizontalAlignment="Center" Margin="0,10,0,0"/>
                         </StackPanel>
                     </Button>
+                    
 
                     <!-- Food & Dining (Red) -->
                     <Button Click="FoodDiningButton_Click" Background="#EF4444" BorderThickness="0" Margin="0,0,15,0" Cursor="Hand">
@@ -113,6 +114,16 @@
                             <TextBlock Text="→" FontSize="24" Foreground="White" HorizontalAlignment="Center" Margin="0,10,0,0"/>
                         </StackPanel>
                     </Button>
+                    
+                    <Button Click="FindFacilitiesButton_Click" Background="#F59E0B" BorderThickness="0" Margin="0,15,15,0" Cursor="Hand">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="🏢" FontSize="40" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                            <TextBlock Text="Facilities" FontSize="18" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center"/>
+                            <TextBlock Text="&amp; Services"  FontSize="18" FontWeight="SemiBold" Foreground="White"  HorizontalAlignment="Center"/>
+                            <TextBlock Text="→"  FontSize="24" Foreground="White"  HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Button>
+
                 </UniformGrid>
             </StackPanel>
 
