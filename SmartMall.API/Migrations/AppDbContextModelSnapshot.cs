@@ -125,15 +125,32 @@ namespace SmartMall.API.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CloseTime")
+                        .HasColumnType("text");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("FloorId")
+                    b.Property<int?>("FloorId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("HotlineNumber")
+                        .HasColumnType("text");
+
+                    b.Property<string>("IconUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("LocationText")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("OpenTime")
                         .HasColumnType("text");
 
                     b.HasKey("Id");
@@ -141,6 +158,72 @@ namespace SmartMall.API.Migrations
                     b.HasIndex("FloorId");
 
                     b.ToTable("Facilities");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "",
+                            IconUrl = "restrooms_icon.png",
+                            LocationText = "Level 1, 2, 3",
+                            Name = "Restrooms"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "",
+                            IconUrl = "prayer_room_icon.png",
+                            LocationText = "Level 2",
+                            Name = "Prayer Room"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "",
+                            IconUrl = "baby_care_icon.png",
+                            LocationText = "Level 1",
+                            Name = "Baby Care Room"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "",
+                            IconUrl = "atm_icon.png",
+                            LocationText = "Level 1, 2",
+                            Name = "ATM Machines"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "",
+                            IconUrl = "info_desk_icon.png",
+                            LocationText = "Ground Floor",
+                            Name = "Information Desk"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Description = "",
+                            IconUrl = "first_aid_icon.png",
+                            LocationText = "Level 1",
+                            Name = "First Aid"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Description = "",
+                            IconUrl = "wheelchair_icon.png",
+                            LocationText = "All Levels",
+                            Name = "Wheelchair Access"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Description = "",
+                            IconUrl = "elevators_icon.png",
+                            LocationText = "All Levels",
+                            Name = "Elevators & Escalators"
+                        });
                 });
 
             modelBuilder.Entity("SmartMall.API.Models.Floor", b =>
@@ -557,9 +640,7 @@ namespace SmartMall.API.Migrations
                 {
                     b.HasOne("SmartMall.API.Models.Floor", "Floor")
                         .WithMany()
-                        .HasForeignKey("FloorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("FloorId");
 
                     b.Navigation("Floor");
                 });

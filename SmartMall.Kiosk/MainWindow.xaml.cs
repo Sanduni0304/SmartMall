@@ -57,5 +57,10 @@ namespace SmartMall.Kiosk
         }
 
 
+        private void FindFacilitiesButton_Click(object sender, RoutedEventArgs e)
+        {
+            Facilities facilitiesWindow = new Facilities();
+            facilitiesWindow.Show();
+        }
     }
 }
