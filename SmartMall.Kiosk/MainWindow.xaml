@@ -130,9 +130,10 @@
                 </Grid.RowDefinitions>
 
                 <!-- Top Hero Image Placeholder -->
-                <Border Grid.Row="0" Background="#E2E8F0" CornerRadius="8" Margin="0,0,0,10">
-                    <TextBlock Text="[ ZARA Hero Image Placeholder ]" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#94A3B8" FontSize="20"/>
-                </Border>
+                <Image Source="/Images/smartmall_1.png"
+       Stretch="UniformToFill"
+       HorizontalAlignment="Stretch"
+       VerticalAlignment="Stretch"/>
 
                 <!-- Bottom Explore More Block -->
                 <Grid Grid.Row="1">
@@ -150,9 +151,8 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Grid.Column="1" Background="#CBD5E1" CornerRadius="0,8,8,0">
-                        <TextBlock Text="[ Mall Interior Placeholder ]" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#64748B" FontSize="16"/>
-                    </Border>
+                    <Image Source="/Images/smartmall_2.png"
+       Stretch="UniformToFill" Grid.Column="1"/>
                 </Grid>
             </Grid>
         </Grid>

@@ -14,6 +14,8 @@
     <None Remove="Images\mall_map.jpeg" />
     <None Remove="Images\mall_map_2.png" />
     <None Remove="Images\mall_map_ground.png" />
+    <None Remove="Images\smartmall_1.png" />
+    <None Remove="Images\smartmall_2.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -33,6 +35,8 @@
     </Resource>
     <Resource Include="Images\mall_map_2.png" />
     <Resource Include="Images\mall_map_ground.png" />
+    <Resource Include="Images\smartmall_1.png" />
+    <Resource Include="Images\smartmall_2.png" />
   </ItemGroup>
 
 </Project>
