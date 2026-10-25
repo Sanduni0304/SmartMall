@@ -40,7 +40,8 @@
                 <Border Grid.Column="0" BorderBrush="#E2E8F0" BorderThickness="2" CornerRadius="12" ClipToBounds="True" Background="#F8FAFC" Margin="0,0,20,0">
                     <Viewbox Stretch="Uniform">
                         <!-- Set Canvas Width & Height to match the exact pixel dimensions of your uploaded map image -->
-                        <Canvas Background="Transparent" Height="600" MouseLeftButtonDown="MapCanvas_MouseLeftButtonDown" Width="800" x:Name="MapCanvas">
+                        <Canvas Background="Transparent" Height="600" MouseLeftButtonDown="MapCanvas_MouseLeftButtonDown" Width="800" x:Name="MapCanvas"> 
+                        
 
                             <!-- Using the Pack URI to ensure the XAML Designer always loads the image -->
                             <Image Source="pack://application:,,,/SmartMall.Kiosk;component/Images/mall_map.jpeg" Width="800" Height="600" Stretch="Fill"/>

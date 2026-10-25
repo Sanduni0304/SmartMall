@@ -130,9 +130,10 @@
                 </Grid.RowDefinitions>
 
                 <!-- Top Hero Image Placeholder -->
-                <Border Grid.Row="0" Background="#E2E8F0" CornerRadius="8" Margin="0,0,0,10">
-                    <TextBlock Text="[ ZARA Hero Image Placeholder ]" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#94A3B8" FontSize="20"/>
-                </Border>
+                <Image Source="/Images/smartmall_1.png"
+       Stretch="UniformToFill"
+       HorizontalAlignment="Stretch"
+       VerticalAlignment="Stretch"/>
 
                 <!-- Bottom Explore More Block -->
                 <Grid Grid.Row="1">
@@ -150,9 +151,8 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Grid.Column="1" Background="#CBD5E1" CornerRadius="0,8,8,0">
-                        <TextBlock Text="[ Mall Interior Placeholder ]" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#64748B" FontSize="16"/>
-                    </Border>
+                    <Image Source="/Images/smartmall_2.png"
+       Stretch="UniformToFill" Grid.Column="1"/>
                 </Grid>
             </Grid>
         </Grid>
@@ -171,7 +171,7 @@
                 </Button>
 
                 <!-- Mall Information -->
-                <Button Background="Transparent" BorderThickness="0" Cursor="Hand">
+                <Button Background="Transparent" BorderThickness="0" Cursor="Hand" Click="MallInformationButton_Click">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <TextBlock Text="ℹ️" FontSize="36" HorizontalAlignment="Center"/>
                         <TextBlock Text="Mall" FontSize="14" FontWeight="SemiBold" Foreground="#475569" Margin="0,5,0,0" HorizontalAlignment="Center"/>
@@ -180,7 +180,7 @@
                 </Button>
 
                 <!-- Mall Map -->
-                <Button Background="Transparent" BorderThickness="0" Cursor="Hand">
+                <Button Background="Transparent" BorderThickness="0" Cursor="Hand" Click="MallMapButton_Click">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <TextBlock Text="🗺️" FontSize="36" HorizontalAlignment="Center"/>
                         <TextBlock Text="Mall Map" FontSize="14" FontWeight="SemiBold" Foreground="#475569" Margin="0,5,0,0" HorizontalAlignment="Center"/>
