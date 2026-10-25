@@ -120,6 +120,7 @@ namespace SmartMall.Kiosk
         {
             return new ShopDetailsWindow(shopData);
         }
+
         public static Window CreateFoodDiningDetailsWindow(FoodDiningDTO foodData)
         {
             return new FoodDiningDetailsWindow(foodData);
@@ -130,15 +131,18 @@ namespace SmartMall.Kiosk
             return new EntertainmentDetailsWindow(data);
         }
 
-        public static Window CreateMapWindow(string placeName, double x, double y)
+       
+        public static Window CreateMapWindow(string placeName, int destinationNodeId)
         {
-            return new MapNavigationWindow(placeName, x, y);
+            
+            int kioskNodeId = 18;
+
+           
+            return new MapNavigationWindow(placeName, kioskNodeId, destinationNodeId);
         }
     }
 
-
-
-    // DTO Classes with the new detail fields added
+    // DTO Classes with the correct MapNodeId field
     public class KioskShopDTO
     {
         public int Id { get; set; }
@@ -147,13 +151,14 @@ namespace SmartMall.Kiosk
         public string CategoryName { get; set; } = string.Empty;
         public string LocationText { get; set; } = string.Empty;
 
+        // UPDATED: Replaced EntranceNodeId with MapNodeId
+        public int? MapNodeId { get; set; }
+
         // Detailed Info
         public string OpenTime { get; set; } = string.Empty;
         public string CloseTime { get; set; } = string.Empty;
         public string HotlineNumber { get; set; } = string.Empty;
-
         public string Description { get; set; } = string.Empty;
-
         public double MapX { get; set; }
         public double MapY { get; set; }
     }
@@ -162,7 +167,6 @@ namespace SmartMall.Kiosk
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
-
         public string CategoryType { get; set; } = string.Empty;
     }
 

@@ -10,10 +10,13 @@ namespace SmartMall.API.Models
 
         public string Name { get; set; } = string.Empty;
 
-        public string ImageUrl { get; set; } = string.Empty; // Image URL / Path එක සඳහා
+        // 1. Made nullable to prevent crashes when DB field is empty
+        public string? ImageUrl { get; set; }
 
-        public string OpenTime { get; set; } = string.Empty;
-        public string CloseTime { get; set; } = string.Empty;
+        // 2. Kept your original Open and Close times since the DB now supports them
+        public string? OpenTime { get; set; }
+        public string? CloseTime { get; set; }
+
         public string Hotline { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
 

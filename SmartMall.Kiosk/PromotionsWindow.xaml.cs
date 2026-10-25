@@ -145,26 +145,23 @@ namespace SmartMall.Kiosk
 
 
         // Opens the promotion detail window when a card is clicked.
-        private void PromotionCard_MouseLeftButtonUp(
-            object sender, MouseButtonEventArgs e)
+
+        private void PromotionCard_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
-            if (sender is not Border card ||
-                card.DataContext is not PromotionItem promotion)
+            if (sender is not Border card || card.DataContext is not PromotionItem promotion)
             {
                 return;
             }
 
-            var detailWindow = new PromotionDetailWindow
+            // Pass the 'promotion' variable into the window
+            var detailWindow = new PromotionDetailWindow(promotion)
             {
                 Owner = this
             };
 
             detailWindow.ShowDialog();
-
-            // Prevent the click from bubbling to parent elements.
             e.Handled = true;
         }
-
 
         private void BackButton_Click(
             object sender, RoutedEventArgs e)
@@ -173,7 +170,7 @@ namespace SmartMall.Kiosk
         }
 
         // Matches the fields returned by GET /api/Categories.
-        private sealed class CategoryItem
+        public class CategoryItem
         {
             public int Id { get; set; }
             public string Name { get; set; } = string.Empty;
@@ -181,7 +178,7 @@ namespace SmartMall.Kiosk
         }
 
         // Matches the promotion fields used by the kiosk.
-        private sealed class PromotionItem
+        public class PromotionItem
         {
             public int Id { get; set; }
             public string Title { get; set; } = string.Empty;
@@ -191,6 +188,10 @@ namespace SmartMall.Kiosk
             public DateTime? ValidUntil { get; set; }
             public bool IsActive { get; set; }
             public CategoryItem? Category { get; set; }
+
+            // Add these for Navigation
+            public string StoreName { get; set; } = string.Empty; 
+            public int? MapNodeId { get; set; } 
         }
     }
 }

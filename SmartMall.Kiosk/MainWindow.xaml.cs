@@ -1,4 +1,4 @@
-﻿using System.Text;
+﻿
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -22,7 +22,7 @@ namespace SmartMall.Kiosk
             InitializeComponent();
         }
 
-        // Opens the Shop Search window when the blue "Shops & Stores" button is clicked
+        // Opens the Shop Search window
         private void FindShopButton_Click(object sender, RoutedEventArgs e)
         {
             FindShopWindow shopWindow = new FindShopWindow();
@@ -31,19 +31,22 @@ namespace SmartMall.Kiosk
 
         private void EntertainmentButton_Click(object sender, RoutedEventArgs e)
         {
-            
             Entertainment entertainmentWindow = new Entertainment();
             entertainmentWindow.Show();
-
-            
         }
+
         private void FoodDiningButton_Click(object sender, RoutedEventArgs e)
         {
             FoodDiningWindow foodWindow = new FoodDiningWindow();
             foodWindow.Show();
+        }
 
-            // If your app normally hides or closes the main menu when opening a module, uncomment this:
-            // this.Close(); 
+        private void ParkingButton_Click(object sender, RoutedEventArgs e)
+        {
+            ParkingInformationWindow parkingWindow =
+                new ParkingInformationWindow();
+
+            parkingWindow.Show();
         }
 
         //Connect Promotions to the home screen
@@ -54,5 +57,10 @@ namespace SmartMall.Kiosk
         }
 
 
+        private void FindFacilitiesButton_Click(object sender, RoutedEventArgs e)
+        {
+            Facilities facilitiesWindow = new Facilities();
+            facilitiesWindow.Show();
+        }
     }
 }

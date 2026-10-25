@@ -77,7 +77,6 @@ namespace SmartMall.API.Migrations
                         .HasColumnType("integer");
 
                     b.Property<string>("CloseTime")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Description")
@@ -92,7 +91,6 @@ namespace SmartMall.API.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("ImageUrl")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int?>("MapNodeId")
@@ -103,7 +101,6 @@ namespace SmartMall.API.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("OpenTime")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("UnitNumber")
@@ -128,15 +125,32 @@ namespace SmartMall.API.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CloseTime")
+                        .HasColumnType("text");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("FloorId")
+                    b.Property<int?>("FloorId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("HotlineNumber")
+                        .HasColumnType("text");
+
+                    b.Property<string>("IconUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("LocationText")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("OpenTime")
                         .HasColumnType("text");
 
                     b.HasKey("Id");
@@ -144,6 +158,72 @@ namespace SmartMall.API.Migrations
                     b.HasIndex("FloorId");
 
                     b.ToTable("Facilities");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "",
+                            IconUrl = "restrooms_icon.png",
+                            LocationText = "Level 1, 2, 3",
+                            Name = "Restrooms"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "",
+                            IconUrl = "prayer_room_icon.png",
+                            LocationText = "Level 2",
+                            Name = "Prayer Room"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "",
+                            IconUrl = "baby_care_icon.png",
+                            LocationText = "Level 1",
+                            Name = "Baby Care Room"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "",
+                            IconUrl = "atm_icon.png",
+                            LocationText = "Level 1, 2",
+                            Name = "ATM Machines"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "",
+                            IconUrl = "info_desk_icon.png",
+                            LocationText = "Ground Floor",
+                            Name = "Information Desk"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Description = "",
+                            IconUrl = "first_aid_icon.png",
+                            LocationText = "Level 1",
+                            Name = "First Aid"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Description = "",
+                            IconUrl = "wheelchair_icon.png",
+                            LocationText = "All Levels",
+                            Name = "Wheelchair Access"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Description = "",
+                            IconUrl = "elevators_icon.png",
+                            LocationText = "All Levels",
+                            Name = "Elevators & Escalators"
+                        });
                 });
 
             modelBuilder.Entity("SmartMall.API.Models.Floor", b =>
@@ -309,6 +389,26 @@ namespace SmartMall.API.Migrations
                     b.ToTable("ParkingFloors");
                 });
 
+            modelBuilder.Entity("SmartMall.API.Models.ParkingRate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("RatePerHour")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("VehicleType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ParkingRates");
+                });
+
             modelBuilder.Entity("SmartMall.API.Models.ParkingSession", b =>
                 {
                     b.Property<int>("Id")
@@ -355,8 +455,6 @@ namespace SmartMall.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ParkingZoneId");
-
                     b.ToTable("ParkingSlots");
                 });
 
@@ -376,8 +474,6 @@ namespace SmartMall.API.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("ParkingFloorId");
 
                     b.ToTable("ParkingZones");
                 });
@@ -544,9 +640,7 @@ namespace SmartMall.API.Migrations
                 {
                     b.HasOne("SmartMall.API.Models.Floor", "Floor")
                         .WithMany()
-                        .HasForeignKey("FloorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("FloorId");
 
                     b.Navigation("Floor");
                 });
@@ -604,28 +698,6 @@ namespace SmartMall.API.Migrations
                     b.Navigation("ParkingSlot");
 
                     b.Navigation("Vehicle");
-                });
-
-            modelBuilder.Entity("SmartMall.API.Models.ParkingSlot", b =>
-                {
-                    b.HasOne("SmartMall.API.Models.ParkingZone", "ParkingZone")
-                        .WithMany()
-                        .HasForeignKey("ParkingZoneId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("ParkingZone");
-                });
-
-            modelBuilder.Entity("SmartMall.API.Models.ParkingZone", b =>
-                {
-                    b.HasOne("SmartMall.API.Models.ParkingFloor", "ParkingFloor")
-                        .WithMany()
-                        .HasForeignKey("ParkingFloorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("ParkingFloor");
                 });
 
             modelBuilder.Entity("SmartMall.API.Models.Promotion", b =>

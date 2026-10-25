@@ -35,7 +35,7 @@ namespace SmartMall.API.Controllers
                 Name = e.Name,
                 Description = e.Description,
                 ImageUrl = e.ImageUrl,
-                UnitNumber = e.UnitNumber,
+                UnitNumber = e.UnitNumber ?? string.Empty,
                 OpenTime = e.OpenTime,
                 CloseTime = e.CloseTime,
                 Hotline = e.Hotline,
@@ -43,7 +43,8 @@ namespace SmartMall.API.Controllers
                 CategoryId = e.CategoryId ?? 0,
 
                 CategoryName = e.Category?.Name ?? "Uncategorized",
-                LocationText = e.Floor != null ? $"{e.Floor.Name} - {e.UnitNumber}" : e.UnitNumber,
+                // Fixed the formatting here so it compiles cleanly
+                LocationText = e.Floor != null ? $"{e.Floor.Name} - {e.UnitNumber}" : (e.UnitNumber ?? string.Empty),
 
                 // 2. MAP THE COORDINATES
                 MapNodeId = e.MapNodeId,
@@ -60,7 +61,7 @@ namespace SmartMall.API.Controllers
             var item = await _context.Entertainment
                 .Include(e => e.Category)
                 .Include(e => e.Floor)
-                .Include(e => e.MapNode) // 1. INCLUDE THE MAPNODES TABLE
+                .Include(e => e.MapNode)
                 .FirstOrDefaultAsync(e => e.Id == id);
 
             if (item == null) return NotFound();
@@ -71,7 +72,7 @@ namespace SmartMall.API.Controllers
                 Name = item.Name,
                 Description = item.Description,
                 ImageUrl = item.ImageUrl,
-                UnitNumber = item.UnitNumber,
+                UnitNumber = item.UnitNumber ?? string.Empty,
                 OpenTime = item.OpenTime,
                 CloseTime = item.CloseTime,
                 Hotline = item.Hotline,
@@ -79,9 +80,9 @@ namespace SmartMall.API.Controllers
                 CategoryId = item.CategoryId ?? 0,
 
                 CategoryName = item.Category?.Name ?? "Uncategorized",
-                LocationText = item.Floor != null ? $"{item.Floor.Name} - {item.UnitNumber}" : item.UnitNumber,
+                // Fixed formatting here as well
+                LocationText = item.Floor != null ? $"{item.Floor.Name} - {item.UnitNumber}" : (item.UnitNumber ?? string.Empty),
 
-                // 2. MAP THE COORDINATES
                 MapNodeId = item.MapNodeId,
                 MapX = item.MapNode != null ? item.MapNode.X : 0,
                 MapY = item.MapNode != null ? item.MapNode.Y : 0
@@ -91,7 +92,6 @@ namespace SmartMall.API.Controllers
         [HttpPost]
         public async Task<ActionResult<EntertainmentDTO>> PostEntertainment(EntertainmentDTO dto)
         {
-            // Using EntertainmentModel fixes the CS0246 missing type error
             var item = new EntertainmentModel
             {
                 Name = dto.Name,
@@ -103,7 +103,7 @@ namespace SmartMall.API.Controllers
                 Hotline = dto.Hotline,
                 FloorId = dto.FloorId,
                 CategoryId = dto.CategoryId,
-                MapNodeId = dto.MapNodeId // ADDED MAPNODEID
+                MapNodeId = dto.MapNodeId
             };
 
             _context.Entertainment.Add(item);
@@ -131,7 +131,7 @@ namespace SmartMall.API.Controllers
             item.Hotline = dto.Hotline;
             item.FloorId = dto.FloorId;
             item.CategoryId = dto.CategoryId;
-            item.MapNodeId = dto.MapNodeId; // ADDED MAPNODEID
+            item.MapNodeId = dto.MapNodeId;
 
             await _context.SaveChangesAsync();
             return NoContent();

@@ -128,6 +128,7 @@ namespace SmartMall.Kiosk
 
         public string CategoryName { get; set; } = string.Empty;
         public string LocationText { get; set; } = string.Empty;
+        public int? MapNodeId { get; set; }
 
         public double MapX { get; set; }
         public double MapY { get; set; }
