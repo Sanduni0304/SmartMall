@@ -62,5 +62,12 @@ namespace SmartMall.Kiosk
             Facilities facilitiesWindow = new Facilities();
             facilitiesWindow.Show();
         }
+
+        // Opens the Mall Information page
+        private void MallInformationButton_Click(object sender, RoutedEventArgs e)
+        {
+            MallInformationWindow mallWindow = new MallInformationWindow();
+            mallWindow.Show();
+        }
     }
 }

@@ -1,0 +1,342 @@
+﻿<Window x:Class="SmartMall.Kiosk.MallInformationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Mall Information"
+        Width="1920"
+        Height="1080"
+        WindowState="Maximized"
+        WindowStyle="None"
+        Background="#FFFFFF">
+
+    <Grid Background="#FFFFFF">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="75"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ================= HEADER ================= -->
+        <Border Grid.Row="0"
+                Background="#0A192F"
+                Padding="40,0">
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Mall Logo and Navigation Text -->
+                <StackPanel Grid.Column="0"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+
+                    <TextBlock Text="SmartMall"
+                               FontSize="28"
+                               FontWeight="Bold"
+                               Foreground="White"/>
+
+                    <TextBlock Text="SHOP • DINE • EXPLORE • PARK"
+                               FontSize="14"
+                               Foreground="#8892B0"
+                               Margin="25,0,0,0"
+                               VerticalAlignment="Center"/>
+
+                </StackPanel>
+
+                <!-- Language and Date -->
+                <StackPanel Grid.Column="2"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+
+                    <TextBlock Text="🌐 EN ⌄"
+                               FontSize="18"
+                               Foreground="White"
+                               Margin="0,0,30,0"
+                               VerticalAlignment="Center"/>
+
+                    <TextBlock Text="Sep 24, 2026 | 12:45 PM"
+                               FontSize="18"
+                               Foreground="White"
+                               VerticalAlignment="Center"/>
+
+                </StackPanel>
+
+            </Grid>
+        </Border>
+
+
+        <!-- ================= MAIN CONTENT ================= -->
+        <Grid Grid.Row="1"
+              Margin="65,20,65,20">
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+
+            <!-- ================= PAGE TITLE ================= -->
+            <TextBlock Grid.Row="0"
+                       FontSize="42"
+                       FontWeight="Bold"
+                       Margin="0,0,0,0">
+
+                <Run Text="Mall "
+                     Foreground="#102A43"/>
+
+                <Run Text="Information"
+                     Foreground="#1677F2"/>
+
+            </TextBlock>
+
+
+            <!-- ================= SUBTITLE ================= -->
+            <TextBlock Grid.Row="1"
+                       Text="Everything you need to know about SmartMall."
+                       FontSize="20"
+                       Foreground="#64748B"
+                       Margin="0,0,0,12"/>
+
+
+            <!-- ================= MALL DETAILS ================= -->
+            <Grid Grid.Row="2"
+                  Margin="0,0,0,15">
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="0.95*"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="1.15*"/>
+                </Grid.ColumnDefinitions>
+
+
+                <!-- ========== LEFT: INFORMATION CARDS ========== -->
+                <Grid Grid.Column="0">
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="12"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="12"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+
+                    <!-- MALL NAME CARD -->
+                    <Border Grid.Row="0"
+                            Background="#EBF5FF"
+                            CornerRadius="15"
+                            Padding="16">
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0"
+                                    Width="80"
+                                    Height="80"
+                                    Background="#45A0F5"
+                                    CornerRadius="40"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+
+                                <TextBlock Text="🏢"
+                                           FontSize="36"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+
+                            </Border>
+
+                            <StackPanel Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Margin="15,0,0,0">
+
+                                <TextBlock Text="SmartMall"
+                                           FontSize="23"
+                                           FontWeight="Bold"
+                                           Foreground="#102A43"
+                                           Margin="0,0,0,5"/>
+
+                                <TextBlock Text="Gall City Center"
+                                           FontSize="18"
+                                           Foreground="#64748B"/>
+
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+
+                    <!-- OPENING HOURS CARD -->
+                    <Border Grid.Row="2"
+                            Background="#FFF0F0"
+                            CornerRadius="15"
+                            Padding="16">
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0"
+                                    Width="80"
+                                    Height="80"
+                                    Background="#FF4D4F"
+                                    CornerRadius="40"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+
+                                <TextBlock Text="◷"
+                                           FontSize="55"
+                                           Foreground="White"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+
+                            </Border>
+
+                            <StackPanel Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Margin="15,0,0,0">
+
+                                <TextBlock Text="Opening Hours"
+                                           FontSize="23"
+                                           FontWeight="Bold"
+                                           Foreground="#102A43"
+                                           Margin="0,0,0,5"/>
+
+                                <TextBlock Text="Mon – Sun"
+                                           FontSize="18"
+                                           Foreground="#64748B"/>
+
+                                <TextBlock Text="10:00 AM – 10:00 PM"
+                                           FontSize="18"
+                                           Foreground="#64748B"/>
+
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+
+                    <!-- LOCATION CARD -->
+                    <Border Grid.Row="4"
+                            Background="#EAF8F1"
+                            CornerRadius="15"
+                            Padding="16">
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0"
+                                    Width="80"
+                                    Height="80"
+                                    Background="#10B981"
+                                    CornerRadius="40"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+
+                                <TextBlock Text="●"
+                                           FontSize="38"
+                                           Foreground="White"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+
+                            </Border>
+
+                            <StackPanel Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Margin="15,0,0,0">
+
+                                <TextBlock Text="Location"
+                                           FontSize="23"
+                                           FontWeight="Bold"
+                                           Foreground="#102A43"
+                                           Margin="0,0,0,5"/>
+
+                                <TextBlock Text="156 Old Matara Rd, Galle 80000"
+                                           FontSize="18"
+                                           Foreground="#64748B"
+                                           TextWrapping="Wrap"/>
+
+                                <TextBlock Text="Sri Lanka"
+                                           FontSize="18"
+                                           Foreground="#64748B"/>
+
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                </Grid>
+
+
+
+                <!-- ========== RIGHT: MALL INTERIOR IMAGE ========== -->
+                <Border Grid.Column="2"
+        Background="#E2E8F0"
+        CornerRadius="15"
+        ClipToBounds="True">
+
+                    <Image Source="/SmartMall.Kiosk;component/Images/mall_interior.jpeg"
+       Stretch="UniformToFill"/>
+
+                </Border>
+
+            </Grid>
+
+
+            <!-- ================= ABOUT SMARTMALL ================= -->
+            <Border Grid.Row="3"
+                    Background="#F4F7FA"
+                    CornerRadius="18"
+                    Padding="22">
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+
+                    <!-- ABOUT DESCRIPTION -->
+                    <StackPanel Grid.Column="0"
+                                VerticalAlignment="Center">
+
+                        <TextBlock FontSize="32"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,10">
+
+                            <Run Text="About "
+                                 Foreground="#102A43"/>
+
+                            <Run Text="SmartMall"
+                                 Foreground="#1677F2"/>
+
+                        </TextBlock>
+
+                        <TextBlock
+                            TextWrapping="Wrap"
+                            FontSize="17"
+                            LineHeight="24"
+                            Foreground="#475569"
+                            Text="SmartMall is a modern shopping and lifestyle destination bringing shopping, dining, entertainment and family experiences together under one roof. Visitors can explore a variety of shops, enjoy delicious meals, discover exciting entertainment and access convenient mall facilities and services."/>
+
+                    </StackPanel>
+
+
+
+
+                </Grid>
+
+            </Border>
+
+        </Grid>
+
+    </Grid>
+
+</Window>

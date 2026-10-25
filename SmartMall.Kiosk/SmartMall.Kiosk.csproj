@@ -10,6 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Images\mall_interior.jpeg" />
     <None Remove="Images\mall_map.jpeg" />
   </ItemGroup>
 
@@ -24,6 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Images\mall_interior.jpeg" />
     <Resource Include="Images\mall_map.jpeg">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Resource>
