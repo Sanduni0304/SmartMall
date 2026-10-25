@@ -27,7 +27,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Mall Logo and Navigation Text -->
+                <!-- Mall Logo and Navigation Text 
                 <StackPanel Grid.Column="0"
                             Orientation="Horizontal"
                             VerticalAlignment="Center">
@@ -44,6 +44,21 @@
                                VerticalAlignment="Center"/>
 
                 </StackPanel>
+                -->
+
+                <Button Content="← Back"
+        Width="90"
+        Height="36"
+        HorizontalAlignment="Left"
+        VerticalAlignment="Center"
+        Margin="20,0,0,0"
+        Background="#263D5A"
+        Foreground="White"
+        FontSize="15"
+        FontWeight="SemiBold"
+        BorderThickness="0"
+        Cursor="Hand"
+        Click="BackButton_Click"/>
 
                 <!-- Language and Date -->
                 <StackPanel Grid.Column="2"

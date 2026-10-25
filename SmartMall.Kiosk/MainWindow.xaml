@@ -180,7 +180,7 @@
                 </Button>
 
                 <!-- Mall Map -->
-                <Button Background="Transparent" BorderThickness="0" Cursor="Hand">
+                <Button Background="Transparent" BorderThickness="0" Cursor="Hand" Click="MallMapButton_Click">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <TextBlock Text="🗺️" FontSize="36" HorizontalAlignment="Center"/>
                         <TextBlock Text="Mall Map" FontSize="14" FontWeight="SemiBold" Foreground="#475569" Margin="0,5,0,0" HorizontalAlignment="Center"/>

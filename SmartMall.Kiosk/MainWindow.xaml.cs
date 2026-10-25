@@ -69,5 +69,12 @@ namespace SmartMall.Kiosk
             MallInformationWindow mallWindow = new MallInformationWindow();
             mallWindow.Show();
         }
+
+        // Opens the Mall Map page
+        private void MallMapButton_Click(object sender, RoutedEventArgs e)
+        {
+            MallMapWindow mallMapWindow = new MallMapWindow();
+            mallMapWindow.Show();
+        }
     }
 }
