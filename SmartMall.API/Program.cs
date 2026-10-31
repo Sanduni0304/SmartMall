@@ -10,6 +10,21 @@ namespace SmartMall.API
 
             // Add services to the container.
             builder.Services.AddControllers();
+
+            builder.Services.AddCors(options =>
+{
+    options.AddPolicy("SmartMallFrontend", policy =>
+    {
+        policy.WithOrigins(
+    "http://localhost:5173",
+    "http://localhost:5174"
+)
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
+
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
@@ -42,6 +57,7 @@ namespace SmartMall.API
             }
 
             app.UseHttpsRedirection();
+            app.UseCors("SmartMallFrontend");
 
             app.UseAuthorization();
 

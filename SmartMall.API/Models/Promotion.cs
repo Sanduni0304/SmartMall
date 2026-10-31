@@ -35,5 +35,8 @@ namespace SmartMall.API.Models
         // Promotion belongs to an entertainment business, if applicable.
         public int? EntertainmentId { get; set; }
         public EntertainmentModel? Entertainment { get; set; }
+
+        public string? StoreName { get; set; }
+        public int? MapNodeId { get; set; }
     }
 }

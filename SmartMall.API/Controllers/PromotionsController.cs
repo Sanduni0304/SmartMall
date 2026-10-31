@@ -1,7 +1,12 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartMall.API.Data;
+using SmartMall.API.DTOs; 
 using SmartMall.API.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace SmartMall.API.Controllers
 {
@@ -19,7 +24,7 @@ namespace SmartMall.API.Controllers
         // GET: api/Promotions
         // Retrieve active promotions with their category and business details.
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Promotion>>> GetPromotions(
+        public async Task<ActionResult<IEnumerable<PromotionDTO>>> GetPromotions(
             [FromQuery] string? categoryType)
         {
             var query = _context.Promotions
@@ -35,11 +40,36 @@ namespace SmartMall.API.Controllers
             {
                 query = query.Where(p =>
                     p.Category != null &&
-                    p.Category.CategoryType.ToLower() ==
-                    categoryType.ToLower());
+                    p.Category.CategoryType.ToLower() == categoryType.ToLower());
             }
 
-            return await query.ToListAsync();
+            var list = await query.ToListAsync();
+
+            // Map the database entities to the DTO expected by the Kiosk
+            var dtoList = list.Select(p => new PromotionDTO
+            {
+                Id = p.Id,
+                Title = p.Title ?? string.Empty,
+                Description = p.Description ?? string.Empty,
+                ImageUrl = p.ImageUrl,
+                ValidFrom = p.ValidFrom,
+                ValidUntil = p.ValidUntil,
+                IsActive = p.IsActive,
+                CategoryId = p.CategoryId,
+
+                Category = p.Category != null ? new CategoryDTO
+                {
+                    Id = p.Category.Id,
+                    Name = p.Category.Name,
+                    CategoryType = p.Category.CategoryType
+                } : null,
+
+                // --- The New Navigation Fields ---
+                StoreName = p.StoreName ?? string.Empty,
+                MapNodeId = p.MapNodeId
+            }).ToList();
+
+            return Ok(dtoList);
         }
 
         // POST: api/Promotions
