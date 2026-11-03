@@ -11,16 +11,16 @@ namespace SmartMall.API
             // Add services to the container.
             builder.Services.AddControllers();
 
-            builder.Services.AddCors(options =>
+builder.Services.AddCors(options =>
 {
     options.AddPolicy("SmartMallFrontend", policy =>
     {
         policy.WithOrigins(
-    "http://localhost:5173",
-    "http://localhost:5174"
-)
-              .AllowAnyHeader()
-              .AllowAnyMethod();
+            "http://localhost:5173",
+            "http://10.114.3.1:5173"
+        )
+        .AllowAnyHeader()
+        .AllowAnyMethod();
     });
 });
 
@@ -56,7 +56,10 @@ namespace SmartMall.API
                 app.MapOpenApi();
             }
 
-            app.UseHttpsRedirection();
+            if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
             app.UseCors("SmartMallFrontend");
 
             app.UseAuthorization();
