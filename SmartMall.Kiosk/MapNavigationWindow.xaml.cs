@@ -107,7 +107,7 @@ namespace SmartMall.Kiosk
 
         private void GenerateQRCode(string targetName, int targetNodeId)
         {
-            string payloadUrl = $"https://smartmall.lk/navigate?destNode={targetNodeId}&shop={Uri.EscapeDataString(targetName)}";
+            string payloadUrl = $"http://10.101.88.123:5173/?destNode={targetNodeId}&shop={Uri.EscapeDataString(targetName)}";
 
             QRCodeGenerator qrGenerator = new QRCodeGenerator();
             QRCodeData qrCodeData = qrGenerator.CreateQrCode(payloadUrl, QRCodeGenerator.ECCLevel.Q);
