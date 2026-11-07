@@ -12,7 +12,7 @@ namespace SmartMall.Kiosk
     public partial class Entertainment : Window
     {
         private List<KioskEntertainmentDTO> _allEntertainment = new();
-        private readonly HttpClient _httpClient = new HttpClient { BaseAddress = new Uri("https://localhost:7006/") };
+        private readonly HttpClient _httpClient = new HttpClient { BaseAddress = new Uri("http://localhost:5120/") };
 
         public Entertainment()
         {

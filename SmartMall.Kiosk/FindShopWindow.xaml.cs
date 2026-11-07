@@ -18,7 +18,7 @@ namespace SmartMall.Kiosk
     public partial class FindShopWindow : Window
     {
         private List<KioskShopDTO> _allShops = new();
-        private readonly HttpClient _httpClient = new HttpClient { BaseAddress = new Uri("https://localhost:7006/") };
+        private readonly HttpClient _httpClient = new HttpClient { BaseAddress = new Uri("http://localhost:5120/") };
 
         public FindShopWindow()
         {
