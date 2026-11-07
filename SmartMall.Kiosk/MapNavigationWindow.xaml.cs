@@ -1,33 +1,28 @@
-﻿
-
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq; // Required for .FirstOrDefault()
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using QRCoder;
 using SmartMall.Kiosk.Navigation;
-using System.Windows.Media.Animation;
 
 namespace SmartMall.Kiosk
 {
     public partial class MapNavigationWindow : Window
     {
-        private readonly HttpClient _httpClient = new HttpClient { BaseAddress = new Uri("https://localhost:7006/") };
+        private readonly HttpClient _httpClient = new HttpClient
+        {
+            BaseAddress = new Uri("https://localhost:7006/")
+        };
 
-        // 1. Isolated pathfinding engine
-        private readonly PathfindingEngine _pathEngine = new PathfindingEngine();
-
-        private List<MapNode> _nodes = new List<MapNode>();
-        private List<MapEdge> _edges = new List<MapEdge>();
-
-        private int _kioskNodeId;
-        private int _destinationNodeId;
+        private readonly int _kioskNodeId;
+        private readonly int _destinationNodeId;
 
         public MapNavigationWindow(string targetName, int kioskNodeId, int destinationNodeId)
         {
@@ -38,59 +33,55 @@ namespace SmartMall.Kiosk
             _destinationNodeId = destinationNodeId;
 
             GenerateQRCode(targetName, destinationNodeId);
-
-            this.Loaded += MapNavigationWindow_Loaded;
+            Loaded += MapNavigationWindow_Loaded;
         }
 
         private async void MapNavigationWindow_Loaded(object sender, RoutedEventArgs e)
         {
             try
             {
-                // Fetch nodes and edges from Supabase API
-                _nodes = await _httpClient.GetFromJsonAsync<List<MapNode>>("api/Map/nodes") ?? new List<MapNode>();
-                _edges = await _httpClient.GetFromJsonAsync<List<MapEdge>>("api/Map/edges") ?? new List<MapEdge>();
+                var path = await _httpClient.GetFromJsonAsync<List<MapNode>>(
+                    $"api/Map/route?startId={_kioskNodeId}&destNode={_destinationNodeId}");
 
-                DrawNavigationRoute(_kioskNodeId, _destinationNodeId);
+                if (path == null || path.Count == 0)
+                {
+                    MessageBox.Show("No route found to this destination.");
+                    return;
+                }
+
+                DrawNavigationRoute(path);
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+            {
+                MessageBox.Show("No route found to this destination.");
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Could not load map data: {ex.Message}", "Network Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(
+                    $"Could not load the route: {ex.Message}",
+                    "Route Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 
-        private void DrawNavigationRoute(int kioskNodeId, int destinationNodeId)
+        private void DrawNavigationRoute(List<MapNode> path)
         {
-            // Position Start Pin (Kiosk)
-            var startNode = _nodes.FirstOrDefault(n => n.Id == kioskNodeId);
-            if (startNode != null)
-            {
-                Canvas.SetLeft(KioskPin, startNode.X - 10);
-                Canvas.SetTop(KioskPin, startNode.Y - 10);
-            }
+            var startNode = path[0];
+            var endNode = path[path.Count - 1];
 
-            // Position End Pin (Destination)
-            var endNode = _nodes.FirstOrDefault(n => n.Id == destinationNodeId);
-            if (endNode != null)
-            {
-                Canvas.SetLeft(DestinationPin, endNode.X - 12);
-                Canvas.SetTop(DestinationPin, endNode.Y - 12);
-            }
+            Canvas.SetLeft(KioskPin, startNode.X - 10);
+            Canvas.SetTop(KioskPin, startNode.Y - 10);
+            Canvas.SetLeft(DestinationPin, endNode.X - 12);
+            Canvas.SetTop(DestinationPin, endNode.Y - 12);
 
-            // 2. Ask the engine to calculate the path using Dijkstra
-            var path = _pathEngine.FindShortestPath(_nodes, _edges, kioskNodeId, destinationNodeId);
-
-            // Exit safely if there is a gap in the database edges
-            if (path == null || path.Count == 0) return;
-
-            // 3. Draw the route on the UI Polyline
             RouteLine.Points.Clear();
             foreach (var node in path)
             {
                 RouteLine.Points.Add(new Point(node.X, node.Y));
             }
 
-            // 4. ANIMATION: Make the dotted line flow forward continuously
-            DoubleAnimation marchAnimation = new DoubleAnimation
+            var marchAnimation = new DoubleAnimation
             {
                 From = 100,
                 To = 0,
@@ -98,19 +89,19 @@ namespace SmartMall.Kiosk
                 RepeatBehavior = RepeatBehavior.Forever
             };
 
-
-            RouteLine.BeginAnimation(System.Windows.Shapes.Polyline.StrokeDashOffsetProperty, marchAnimation);
-
-
-
+            RouteLine.BeginAnimation(
+                System.Windows.Shapes.Polyline.StrokeDashOffsetProperty,
+                marchAnimation);
         }
 
         private void GenerateQRCode(string targetName, int targetNodeId)
         {
-            string payloadUrl = $"https://smartmall.lk/navigate?destNode={targetNodeId}&shop={Uri.EscapeDataString(targetName)}";
+            string payloadUrl =
+                $"http://10.101.88.123:5173/?destNode={targetNodeId}&shop={Uri.EscapeDataString(targetName)}";
 
             QRCodeGenerator qrGenerator = new QRCodeGenerator();
-            QRCodeData qrCodeData = qrGenerator.CreateQrCode(payloadUrl, QRCodeGenerator.ECCLevel.Q);
+            QRCodeData qrCodeData = qrGenerator.CreateQrCode(
+                payloadUrl, QRCodeGenerator.ECCLevel.Q);
 
             PngByteQRCode qrCode = new PngByteQRCode(qrCodeData);
             byte[] qrCodeAsPngByteArr = qrCode.GetGraphic(20);
@@ -129,14 +120,14 @@ namespace SmartMall.Kiosk
 
         private void CloseButton_Click(object sender, RoutedEventArgs e)
         {
-            this.Close();
+            Close();
         }
 
-        // Developer Tool: Click to get Map coordinates
         private void MapCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             var position = e.GetPosition(MapCanvas);
-            System.Diagnostics.Debug.WriteLine($"New Node -> X: {Math.Round(position.X)}, Y: {Math.Round(position.Y)}");
+            System.Diagnostics.Debug.WriteLine(
+                $"New Node -> X: {Math.Round(position.X)}, Y: {Math.Round(position.Y)}");
         }
     }
 }

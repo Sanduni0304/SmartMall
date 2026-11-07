@@ -20,4 +20,9 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.3" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="../SmartMall.Kiosk/Navigation/PathfindingEngine.cs"
+           Link="Navigation/PathfindingEngine.cs" />
+  </ItemGroup>
+
 </Project>
