@@ -2,71 +2,42 @@
 
 import { useEffect, useState } from "react";
 import api from "./api/axios";
-import { findShortestPath } from "./utils/pathfinding";
+
 
 export default function App() {
-  const [nodes, setNodes] = useState([]);
-  const [edges, setEdges] = useState([]);
+
   const [status, setStatus] = useState("Loading map data...");
   const [route, setRoute] = useState([]);
 
-  useEffect(() => {
-    async function loadMapData() {
-      try {
-        const [nodesResponse, edgesResponse] = await Promise.all([
-          api.get("/api/Map/nodes"),
-          api.get("/api/Map/edges"),
-        ]);
+useEffect(() => {
+  async function loadRoute() {
+    const params = new URLSearchParams(window.location.search);
+    const destinationId = Number(params.get("destNode"));
 
-        setNodes(nodesResponse.data);
-        setEdges(edgesResponse.data);
-
-      const params = new URLSearchParams(window.location.search);
-
-      const destinationId = Number(params.get("destNode"));
-
-      if (
-        !Number.isInteger(destinationId) ||
-        destinationId <= 0
-      ) {
-        setRoute([]);
-        setStatus("Please open a valid shop navigation link.");
-        return;
-      }
-
-      const destination = nodesResponse.data.find(
-        (node) => node.id === destinationId
-      );
-
-      if (!destination) {
-        setRoute([]);
-        setStatus("Destination not found.");
-        return;
-      }
-
-      // For now, use the Main Entrance Kiosk as the starting point.
-      const path = findShortestPath(
-        nodesResponse.data,
-        edgesResponse.data,
-        18,
-        destinationId
-      );
-
-      setRoute(path);
-
-      if (path.length === 0) {
-        setStatus("No route found to this destination.");
-        return;
-      }
-
-        setStatus("Map data loaded successfully!");
-      } catch (error) {
-        setStatus(`Failed to load map data: ${error.message}`);
-      }
+    if (!Number.isInteger(destinationId) || destinationId <= 0) {
+      setStatus("Please open a valid shop navigation link.");
+      return;
     }
 
-    loadMapData();
-  }, []);
+    try {
+      const response = await api.get("/api/Map/route", {
+        params: { startId: 18, destNode: destinationId },
+      });
+
+      setRoute(response.data);
+      setStatus("Map data loaded successfully!");
+    } catch (error) {
+      const message = error.response?.data;
+      setStatus(
+        typeof message === "string"
+          ? message
+          : `Failed to load route: ${error.message}`
+      );
+    }
+  }
+
+  loadRoute();
+}, []);
 
   return (
     <main style={{ padding: "24px", fontFamily: "Arial" }}>
