@@ -18,7 +18,7 @@ namespace SmartMall.Kiosk
     {
         private readonly HttpClient _httpClient = new HttpClient
         {
-            BaseAddress = new Uri("https://localhost:7006/")
+            BaseAddress = new Uri("http://localhost:5120/")
         };
 
         private readonly int _kioskNodeId;
@@ -94,21 +94,31 @@ namespace SmartMall.Kiosk
                 marchAnimation);
         }
 
+
         private void GenerateQRCode(string targetName, int targetNodeId)
         {
+            string mobileAppUrl = "http://10.202.8.1:5173/";
+
             string payloadUrl =
-                $"http://10.101.88.123:5173/?destNode={targetNodeId}&shop={Uri.EscapeDataString(targetName)}";
+                $"{mobileAppUrl}?startNode={_kioskNodeId}" +
+                $"&destNode={targetNodeId}" +
+                $"&shop={Uri.EscapeDataString(targetName)}";
 
             QRCodeGenerator qrGenerator = new QRCodeGenerator();
+
             QRCodeData qrCodeData = qrGenerator.CreateQrCode(
-                payloadUrl, QRCodeGenerator.ECCLevel.Q);
+                payloadUrl,
+                QRCodeGenerator.ECCLevel.Q
+            );
 
             PngByteQRCode qrCode = new PngByteQRCode(qrCodeData);
+
             byte[] qrCodeAsPngByteArr = qrCode.GetGraphic(20);
 
             using (MemoryStream ms = new MemoryStream(qrCodeAsPngByteArr))
             {
                 BitmapImage image = new BitmapImage();
+
                 image.BeginInit();
                 image.CacheOption = BitmapCacheOption.OnLoad;
                 image.StreamSource = ms;
@@ -117,6 +127,7 @@ namespace SmartMall.Kiosk
                 QrCodeImage.Source = image;
             }
         }
+
 
         private void CloseButton_Click(object sender, RoutedEventArgs e)
         {

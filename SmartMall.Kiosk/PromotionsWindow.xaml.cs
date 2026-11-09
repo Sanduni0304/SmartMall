@@ -14,7 +14,7 @@ namespace SmartMall.Kiosk
 {
     public partial class PromotionsWindow : Window
     {
-        private const string ApiBaseUrl = "https://localhost:7006/";
+        private const string ApiBaseUrl = "http://localhost:5120/";
 
         private static readonly HttpClient _httpClient = new HttpClient
         {

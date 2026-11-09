@@ -20,7 +20,7 @@ namespace SmartMall.Kiosk
     public partial class FoodDiningWindow : Window
     {
         private List<FoodDiningDTO> _allFoodOptions = new();
-        private readonly HttpClient _httpClient = new HttpClient { BaseAddress = new Uri("https://localhost:7006/") };
+        private readonly HttpClient _httpClient = new HttpClient { BaseAddress = new Uri("http://localhost:5120/") };
 
         public FoodDiningWindow()
         {
