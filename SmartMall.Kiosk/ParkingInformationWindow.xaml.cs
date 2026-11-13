@@ -56,116 +56,27 @@ namespace SmartMall.Kiosk
             }
         }
 
-        
-// 3. FIND YOUR CAR - API
-private async void FindYourCar_Click(object sender, RoutedEventArgs e)
-{
-    try
-    {
-        var inputWindow = new FindYourCarWindow
+
+        // 3. FIND YOUR CAR - API
+        private void FindYourCar_Click(object sender, RoutedEventArgs e)
         {
-            Owner = this
-        };
+            // Use the same mobile website address as the working shop QR.
+            const string parkingPageUrl = "http://10.101.88.123:5173/?mode=find-car";
 
-        bool? dialogResult = inputWindow.ShowDialog();
-
-        if (dialogResult != true)
-            return;
-
-        string licensePlate =
-            inputWindow.LicensePlate.Trim().ToUpperInvariant();
-
-        if (string.IsNullOrWhiteSpace(licensePlate))
-        {
-            MessageBox.Show(
-                "Please enter your vehicle number plate.",
-                "Find Your Car",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-            return;
-        }
-
-        Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
-
-        string endpoint =
-            $"api/Parking/find-car/{Uri.EscapeDataString(licensePlate)}";
-
-        using HttpResponseMessage response =
-            await _httpClient.GetAsync(endpoint);
-
-        string responseBody =
-            await response.Content.ReadAsStringAsync();
-
-        if (!response.IsSuccessStatusCode)
-        {
-            MessageBox.Show(
-                $"Could not find the vehicle.\n\n" +
-                $"HTTP Status: {(int)response.StatusCode}\n" +
-                $"Details: {responseBody}",
-                "Find Your Car",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-
-            return;
-        }
-
-        FindCarApiResponse? result =
-            System.Text.Json.JsonSerializer.Deserialize<FindCarApiResponse>(
-                responseBody,
-                new System.Text.Json.JsonSerializerOptions
+            try
+            {
+                var window = new FindCarQrWindow(parkingPageUrl)
                 {
-                    PropertyNameCaseInsensitive = true
-                });
+                    Owner = this
+                };
 
-        if (result == null)
-        {
-            MessageBox.Show(
-                "The API returned an empty response.",
-                "Find Your Car",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-            return;
+                window.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                ShowError("Could not open the Find Your Car QR code", ex);
+            }
         }
-
-        MessageBox.Show(
-            $"Vehicle: {result.LicensePlate}\n" +
-            $"Zone: {result.ZoneName}\n" +
-            $"Parking Slot: {result.SlotNumber}\n" +
-            $"Entry Time: {result.EntryTime:g}",
-            "Your Car Location",
-            MessageBoxButton.OK,
-            MessageBoxImage.Information);
-    }
-    catch (TaskCanceledException)
-    {
-        MessageBox.Show(
-            "The request timed out. Check whether SmartMall.API is running.",
-            "Find Your Car",
-            MessageBoxButton.OK,
-            MessageBoxImage.Warning);
-    }
-    catch (HttpRequestException ex)
-    {
-        MessageBox.Show(
-            $"Could not connect to the API.\n\n{ex.Message}",
-            "Connection Error",
-            MessageBoxButton.OK,
-            MessageBoxImage.Error);
-    }
-    catch (Exception ex)
-    {
-        MessageBox.Show(
-            $"An error occurred while finding your car.\n\n{ex}",
-            "Find Your Car",
-            MessageBoxButton.OK,
-            MessageBoxImage.Error);
-    }
-    finally
-    {
-        Mouse.OverrideCursor = null;
-    }
-}
-
         // 4. PARKING MAP
         private void ParkingMap_Click(object sender, RoutedEventArgs e)
         {

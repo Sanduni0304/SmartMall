@@ -1,0 +1,53 @@
+/* Center the form and leave space around it on small screens. */
+.find-car-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  box-sizing: border-box;
+  background: #f2f6fc;
+  color: #142c50;
+}
+
+.find-car-card {
+  width: min(100%, 440px);
+  box-sizing: border-box;
+  padding: 24px;
+  border-radius: 20px;
+  background: white;
+}
+
+.find-car-card h1,
+.find-car-card p {
+  text-align: center;
+}
+
+.find-car-card label {
+  display: block;
+  margin: 24px 0 8px;
+}
+
+/* Give the input and button the full width of the card. */
+.find-car-card input,
+.find-car-card button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.find-car-card input {
+  border: 1px solid #c9d7eb;
+  background: white;
+  color: inherit;
+  font-size: 16px;
+}
+
+.find-car-card button {
+  margin-top: 16px;
+  border: 0;
+  background: #1767d4;
+  color: white;
+  font-weight: 600;
+}
