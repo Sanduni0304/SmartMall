@@ -21,8 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="../SmartMall.Kiosk/Navigation/PathfindingEngine.cs"
-           Link="Navigation/PathfindingEngine.cs" />
+    <ProjectReference Include="..\SmartMall.Shared\SmartMall.Shared.csproj" />
   </ItemGroup>
 
 </Project>

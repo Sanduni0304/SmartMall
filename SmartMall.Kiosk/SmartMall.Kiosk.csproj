@@ -9,34 +9,38 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <NoWarn>1701;1702</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <NoWarn>1701;1702</NoWarn>
+  </PropertyGroup>
+
   <ItemGroup>
-    <None Remove="Images\mall_interior.jpeg" />
-    <None Remove="Images\mall_map.jpeg" />
-    <None Remove="Images\mall_map_2.png" />
-    <None Remove="Images\mall_map_ground.png" />
-    <None Remove="Images\smartmall_1.png" />
-    <None Remove="Images\smartmall_2.png" />
+    <None Remove="Assests\Maps\FLOOR_DEMARCATE_-_FIRST_FLOOR.svg" />
+    <None Remove="Assests\Maps\FLOOR_DEMARCATE_-_GROUND_FLOOR.svg" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.12" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.12" />
+    <PackageReference Include="SharpVectors.Wpf" Version="1.8.6" />
     <PackageReference Include="Supabase" Version="8.3.1" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\SmartMall.API\SmartMall.API.csproj" />
+    <ProjectReference Include="..\SmartMall.Shared\SmartMall.Shared.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Images\mall_interior.jpeg" />
-    <Resource Include="Images\mall_map.jpeg">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </Resource>
-    <Resource Include="Images\mall_map_2.png" />
-    <Resource Include="Images\mall_map_ground.png" />
-    <Resource Include="Images\smartmall_1.png" />
-    <Resource Include="Images\smartmall_2.png" />
+    <Folder Include="Images\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assests\Maps\FLOOR_DEMARCATE_-_FIRST_FLOOR.svg" />
+    <Resource Include="Assests\Maps\FLOOR_DEMARCATE_-_GROUND_FLOOR.svg" />
   </ItemGroup>
 
 </Project>

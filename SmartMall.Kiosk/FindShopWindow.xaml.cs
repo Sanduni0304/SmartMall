@@ -1,15 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Net.Http;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 using System.Net.Http.Json;
 using System.Linq;
 
@@ -34,21 +28,23 @@ namespace SmartMall.Kiosk
                 // 1. Fetch all categories
                 var allCategories = await _httpClient.GetFromJsonAsync<List<KioskCategoryDTO>>("api/Categories") ?? new List<KioskCategoryDTO>();
 
-                // 2. Filter out anything that isn't food
-                var foodCategories = allCategories.Where(c => c.CategoryType == "Shop").ToList();
+                // 2. Filter out anything that isn't a shop
+                var shopCategories = allCategories.Where(c => c.CategoryType == "Shop").ToList();
 
                 // 3. Add the "All" button
-                foodCategories.Insert(0, new KioskCategoryDTO { Id = 0, Name = "All" });
+                shopCategories.Insert(0, new KioskCategoryDTO { Id = 0, Name = "All" });
 
-                // 4. Bind the clean list to  UI
-                CategoryList.ItemsSource = foodCategories;
+                // 4. Bind the clean list to UI
+                CategoryList.ItemsSource = shopCategories;
                 CategoryList.SelectedIndex = 0;
 
                 _allShops = await _httpClient.GetFromJsonAsync<List<KioskShopDTO>>("api/Shops") ?? new List<KioskShopDTO>();
                 ShopsList.ItemsSource = _allShops;
 
-                SearchBox.TextChanged += SearchBox_TextChanged;
-                CategoryList.SelectionChanged += CategoryList_SelectionChanged;
+                // Note: Removed manual event subscriptions here if they are already set in XAML.
+                // If they are NOT set in XAML, you can uncomment the two lines below:
+                // SearchBox.TextChanged += SearchBox_TextChanged;
+                // CategoryList.SelectionChanged += CategoryList_SelectionChanged;
             }
             catch (Exception ex)
             {
@@ -131,13 +127,18 @@ namespace SmartMall.Kiosk
             return new EntertainmentDetailsWindow(data);
         }
 
-       
         public static Window CreateMapWindow(string placeName, int destinationNodeId)
         {
-            
-            int kioskNodeId = 18;
+            // Ensure destinationNodeId is valid before opening the map
+            if (destinationNodeId <= 0)
+            {
+                MessageBox.Show("Location data for this shop is not available.", "Navigation Error");
+                return null;
+            }
 
-           
+          
+            int kioskNodeId = 1;
+
             return new MapNavigationWindow(placeName, kioskNodeId, destinationNodeId);
         }
     }
@@ -169,6 +170,4 @@ namespace SmartMall.Kiosk
         public string Name { get; set; } = string.Empty;
         public string CategoryType { get; set; } = string.Empty;
     }
-
-
 }

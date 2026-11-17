@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using SmartMall.API.Data;
 using SmartMall.API.Models;
-using Navigation = SmartMall.Kiosk.Navigation;
+using Navigation = SmartMall.Navigation; 
 
 namespace SmartMall.API.Controllers
 {
@@ -51,11 +51,13 @@ namespace SmartMall.API.Controllers
 
             var mapEdges = await _context.MapEdges.ToListAsync();
 
+            // Maps the API database model to the Shared Navigation model
             var engineNodes = mapNodes.Select(node => new Navigation.MapNode
             {
                 Id = node.Id,
                 X = node.X,
-                Y = node.Y
+                Y = node.Y,
+                FloorId = node.FloorId
             }).ToList();
 
             var engineEdges = new List<Navigation.MapEdge>();
@@ -92,7 +94,8 @@ namespace SmartMall.API.Controllers
                 id = node.Id,
                 name = nodesById[node.Id].Name,
                 x = node.X,
-                y = node.Y
+                y = node.Y,
+                floorId = node.FloorId
             }));
         }
     }

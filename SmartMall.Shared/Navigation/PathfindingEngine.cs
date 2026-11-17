@@ -2,13 +2,14 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace SmartMall.Kiosk.Navigation
+namespace SmartMall.Navigation
 {
     public class MapNode
     {
         public int Id { get; set; }
         public double X { get; set; } // The X pixel coordinate on your map
         public double Y { get; set; } // The Y pixel coordinate on your map
+        public int FloorId { get; set; } = 0;
     }
 
     public class MapEdge

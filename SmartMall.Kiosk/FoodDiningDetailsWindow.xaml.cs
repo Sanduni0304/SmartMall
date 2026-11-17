@@ -28,8 +28,8 @@ namespace SmartMall.Kiosk
                 // 2. Check if the restaurant has a valid map node assigned
                 if (currentFood.MapNodeId.HasValue && currentFood.MapNodeId.Value > 0)
                 {
-                    // 3. Pass the Name, Kiosk Start Node (18), and Destination Node
-                    MapNavigationWindow mapWindow = new MapNavigationWindow(currentFood.Name, 18, currentFood.MapNodeId.Value);
+                    // 3. Pass the Name, Kiosk Start Node (1), and Destination Node
+                    MapNavigationWindow mapWindow = new MapNavigationWindow(currentFood.Name, 1, currentFood.MapNodeId.Value);
                     mapWindow.ShowDialog();
                 }
                 else
