@@ -1,8 +1,20 @@
 
 import { useEffect, useState } from "react";
 import api from "./api/axios";
+import FindYourCar from "./FindYourCar"; 
 
 export default function App() {
+  const params = new URLSearchParams(window.location.search);
+
+  // The parking QR link uses ?mode=find-car to open the parking form.
+  if (params.get("mode") === "find-car") {
+    return <FindYourCar />;
+  }
+
+  return <ShopNavigation />;
+}
+
+function ShopNavigation() {
   const [status, setStatus] = useState("Loading navigation...");
   const [route, setRoute] = useState([]);
   const [shopName, setShopName] = useState("");
