@@ -19,7 +19,8 @@
 
   <ItemGroup>
     <None Remove="Assests\Maps\FLOOR_DEMARCATE_-_FIRST_FLOOR.svg" />
-    <None Remove="Assests\Maps\FLOOR_DEMARCATE_-_GROUND_FLOOR.svg" />
+    <None Remove="Assests\Maps\FLOOR_DEMARCATE_-_GROUND_FLOOR - Copy.svg" />
+    <None Remove="Assests\Maps\FLOOR_DEMARCATE_-_GROUND_FLOOR .svg" />
   </ItemGroup>
 
   <ItemGroup>

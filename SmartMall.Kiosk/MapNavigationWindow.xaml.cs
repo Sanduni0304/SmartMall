@@ -34,7 +34,8 @@ namespace SmartMall.Kiosk
             [1] = new("Ground floor",
                 "pack://application:,,,/Assests/Maps/FLOOR_DEMARCATE_-_GROUND_FLOOR.svg", 1058, 1346),
             [2] = new("Level 1",
-                "pack://application:,,,/Assests/Maps/FLOOR_DEMARCATE_-_FIRST_FLOOR.svg", 1085, 831),
+                "pack://application:,,,/Assests/Maps/FLOOR_DEMARCATE_-_FIRST_FLOOR.svg", 1047, 1390
+                ),
         };
         private List<List<SmartMall.Navigation.MapNode>> _segments = new(); // the route, split per floor
         private int _segmentIndex;
