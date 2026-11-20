@@ -2,126 +2,54 @@
 
 #nullable disable
 
-#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
-
 namespace SmartMall.API.Migrations
 {
-    /// <inheritdoc />
     public partial class AddFacilitySeedData : Migration
     {
-        /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_Facilities_Floors_FloorId",
-                table: "Facilities");
+            migrationBuilder.Sql(@"
+                DO $$
+                BEGIN
+                    IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'FK_Facilities_Floors_FloorId') THEN
+                        ALTER TABLE ""Facilities"" DROP CONSTRAINT ""FK_Facilities_Floors_FloorId"";
+                    END IF;
+                END $$;
+            ");
 
-            migrationBuilder.AlterColumn<int>(
-                name: "FloorId",
-                table: "Facilities",
-                type: "integer",
-                nullable: true,
-                oldClrType: typeof(int),
-                oldType: "integer");
+            migrationBuilder.Sql(@"ALTER TABLE ""Facilities"" ALTER COLUMN ""FloorId"" DROP NOT NULL;");
 
-            migrationBuilder.AddColumn<string>(
-                name: "LocationText",
-                table: "Facilities",
-                type: "text",
-                nullable: false,
-                defaultValue: "");
+            migrationBuilder.Sql(@"ALTER TABLE ""Facilities"" ADD COLUMN IF NOT EXISTS ""LocationText"" text NOT NULL DEFAULT '';");
 
-            migrationBuilder.InsertData(
-                table: "Facilities",
-                columns: new[] { "Id", "Description", "FloorId", "IconUrl", "LocationText", "Name" },
-                values: new object[,]
-                {
-                    { 1, "", null, "restrooms_icon.png", "Level 1, 2, 3", "Restrooms" },
-                    { 2, "", null, "prayer_room_icon.png", "Level 2", "Prayer Room" },
-                    { 3, "", null, "baby_care_icon.png", "Level 1", "Baby Care Room" },
-                    { 4, "", null, "atm_icon.png", "Level 1, 2", "ATM Machines" },
-                    { 5, "", null, "info_desk_icon.png", "Ground Floor", "Information Desk" },
-                    { 6, "", null, "first_aid_icon.png", "Level 1", "First Aid" },
-                    { 7, "", null, "wheelchair_icon.png", "All Levels", "Wheelchair Access" },
-                    { 8, "", null, "elevators_icon.png", "All Levels", "Elevators & Escalators" }
-                });
+            migrationBuilder.Sql(@"
+                INSERT INTO ""Facilities"" (""Id"", ""Description"", ""FloorId"", ""IconUrl"", ""LocationText"", ""Name"")
+                VALUES
+                    (1, '', NULL, 'restrooms_icon.png',   'Level 1, 2, 3', 'Restrooms'),
+                    (2, '', NULL, 'prayer_room_icon.png', 'Level 2',       'Prayer Room'),
+                    (3, '', NULL, 'baby_care_icon.png',   'Level 1',       'Baby Care Room'),
+                    (4, '', NULL, 'atm_icon.png',         'Level 1, 2',    'ATM Machines'),
+                    (5, '', NULL, 'info_desk_icon.png',   'Ground Floor',  'Information Desk'),
+                    (6, '', NULL, 'first_aid_icon.png',   'Level 1',       'First Aid'),
+                    (7, '', NULL, 'wheelchair_icon.png',  'All Levels',    'Wheelchair Access'),
+                    (8, '', NULL, 'elevators_icon.png',   'All Levels',    'Elevators & Escalators')
+                ON CONFLICT (""Id"") DO NOTHING;
+            ");
 
-            migrationBuilder.AddForeignKey(
-                name: "FK_Facilities_Floors_FloorId",
-                table: "Facilities",
-                column: "FloorId",
-                principalTable: "Floors",
-                principalColumn: "Id");
+            migrationBuilder.Sql(@"
+                DO $$
+                BEGIN
+                    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'FK_Facilities_Floors_FloorId') THEN
+                        ALTER TABLE ""Facilities""
+                            ADD CONSTRAINT ""FK_Facilities_Floors_FloorId""
+                            FOREIGN KEY (""FloorId"") REFERENCES ""Floors""(""Id"");
+                    END IF;
+                END $$;
+            ");
         }
 
-        /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_Facilities_Floors_FloorId",
-                table: "Facilities");
-
-            migrationBuilder.DeleteData(
-                table: "Facilities",
-                keyColumn: "Id",
-                keyValue: 1);
-
-            migrationBuilder.DeleteData(
-                table: "Facilities",
-                keyColumn: "Id",
-                keyValue: 2);
-
-            migrationBuilder.DeleteData(
-                table: "Facilities",
-                keyColumn: "Id",
-                keyValue: 3);
-
-            migrationBuilder.DeleteData(
-                table: "Facilities",
-                keyColumn: "Id",
-                keyValue: 4);
-
-            migrationBuilder.DeleteData(
-                table: "Facilities",
-                keyColumn: "Id",
-                keyValue: 5);
-
-            migrationBuilder.DeleteData(
-                table: "Facilities",
-                keyColumn: "Id",
-                keyValue: 6);
-
-            migrationBuilder.DeleteData(
-                table: "Facilities",
-                keyColumn: "Id",
-                keyValue: 7);
-
-            migrationBuilder.DeleteData(
-                table: "Facilities",
-                keyColumn: "Id",
-                keyValue: 8);
-
-            migrationBuilder.DropColumn(
-                name: "LocationText",
-                table: "Facilities");
-
-            migrationBuilder.AlterColumn<int>(
-                name: "FloorId",
-                table: "Facilities",
-                type: "integer",
-                nullable: false,
-                defaultValue: 0,
-                oldClrType: typeof(int),
-                oldType: "integer",
-                oldNullable: true);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Facilities_Floors_FloorId",
-                table: "Facilities",
-                column: "FloorId",
-                principalTable: "Floors",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Cascade);
+            // No-op — data is intentionally preserved
         }
     }
 }
