@@ -27,7 +27,7 @@ namespace SmartMall.Kiosk
                 if (currentPromo.MapNodeId.HasValue && currentPromo.MapNodeId.Value > 0)
                 {
                     // Pass the Store Name, Kiosk Node (18), and Destination Node
-                    MapNavigationWindow mapWindow = new MapNavigationWindow(currentPromo.StoreName, 18, currentPromo.MapNodeId.Value);
+                    MapNavigationWindow mapWindow = new MapNavigationWindow(currentPromo.StoreName, 1, currentPromo.MapNodeId.Value);
                     mapWindow.ShowDialog();
                 }
                 else

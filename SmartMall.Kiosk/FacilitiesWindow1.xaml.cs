@@ -13,6 +13,7 @@ namespace SmartMall.Kiosk
     public partial class Facilities : Window
     {
         private readonly List<KioskFacilityDTO> _allFacilities = new();
+        private readonly List<KioskFloorDTO> _allFloors = new();
 
         private readonly HttpClient _httpClient = new()
         {
@@ -25,49 +26,96 @@ namespace SmartMall.Kiosk
             Loaded += Facilities_Loaded;
         }
 
-        private async void Facilities_Loaded(object sender, RoutedEventArgs e)
+        // Load facility and floor data from the API.
+        private async void Facilities_Loaded(
+            object sender, RoutedEventArgs e)
         {
             try
             {
-                // Load facilities from API
                 var facilities =
                     await _httpClient.GetFromJsonAsync<List<KioskFacilityDTO>>(
                         "api/Facilities");
 
+                var floors =
+                    await _httpClient.GetFromJsonAsync<List<KioskFloorDTO>>(
+                        "api/Floors");
+
                 _allFacilities.Clear();
+                _allFloors.Clear();
 
                 if (facilities != null)
-                {
                     _allFacilities.AddRange(facilities);
-                }
 
-                // Facilities API currently provides no CategoryName.
-                // Show All so every facility remains visible.
-                var categories = new List<KioskCategoryDTO>
-                {
-                    new KioskCategoryDTO
-                    {
-                        Id = 0,
-                        Name = "All",
-                        CategoryType = "Facilities"
-                    }
-                };
+                if (floors != null)
+                    _allFloors.AddRange(floors);
 
-                CategoryList.ItemsSource = categories;
-                CategoryList.SelectedIndex = 0;
+
 
                 ApplyFilters();
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "Could not load facilities from the API.\n\n" + ex.Message,
-                    "Facilities Connection Error",
+                    "Could not load facilities.\n\n" + ex.Message,
+                    "Connection Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
         }
 
+        // Get the display name of a floor.
+        private string GetFloorName(int floorId)
+        {
+            var floor = _allFloors.FirstOrDefault(
+                f => f.Id == floorId);
+
+            if (floor == null)
+                return $"Floor {floorId}";
+
+            if (!string.IsNullOrWhiteSpace(floor.Name))
+                return floor.Name;
+
+            return floorId switch
+            {
+                1 => "Ground Floor",
+                2 => "Floor 1",
+                _ => $"Floor {floor.Level}"
+            };
+        }
+
+        // Group records with the same facility name.
+        // Example: three Restrooms records become ONE Restrooms item.
+        private List<FacilityGroupDTO> GetFacilityGroups()
+        {
+            return _allFacilities
+                .GroupBy(
+                    f => (f.Name ?? "").Trim(),
+                    StringComparer.OrdinalIgnoreCase)
+                .Select(group =>
+                {
+                    var records = group.ToList();
+                    var first = records.First();
+
+                    var floorNames = records
+                        .Where(f => f.FloorId.HasValue)
+                        .Select(f => GetFloorName(f.FloorId.Value))
+                        .Distinct()
+                        .ToList();
+
+                    return new FacilityGroupDTO
+                    {
+                        Name = first.Name,
+                        Description = first.Description,
+                        IconUrl = first.IconUrl,
+
+                        LocationText = string.Join(", ", floorNames),
+                        Locations = records
+                    };
+                })
+                .ToList();
+        }
+
+        // Search facilities.
         private void ApplyFilters()
         {
             if (!IsLoaded)
@@ -82,16 +130,19 @@ namespace SmartMall.Kiosk
                 searchText = "";
             }
 
-            var filtered = _allFacilities
-                .Where(f =>
-                    (f.Name ?? "").Contains(
-                        searchText, StringComparison.OrdinalIgnoreCase)
+            var filtered = GetFacilityGroups()
+                .Where(group =>
+                    (group.Name ?? "").Contains(
+                        searchText,
+                        StringComparison.OrdinalIgnoreCase)
                     ||
-                    (f.Description ?? "").Contains(
-                        searchText, StringComparison.OrdinalIgnoreCase)
+                    (group.Description ?? "").Contains(
+                        searchText,
+                        StringComparison.OrdinalIgnoreCase)
                     ||
-                    (f.LocationText ?? "").Contains(
-                        searchText, StringComparison.OrdinalIgnoreCase))
+                    (group.LocationText ?? "").Contains(
+                        searchText,
+                        StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
             FacilitiesList.ItemsSource = filtered;
@@ -103,122 +154,47 @@ namespace SmartMall.Kiosk
             ApplyFilters();
         }
 
-        private void CategoryList_SelectionChanged(
-            object sender, SelectionChangedEventArgs e)
-        {
-            ApplyFilters();
-        }
 
+
+        // Open the second window when a facility is selected.
         private void FacilitiesList_SelectionChanged(
             object sender, SelectionChangedEventArgs e)
         {
-            if (FacilitiesList.SelectedItem is not KioskFacilityDTO facility)
+            if (FacilitiesList.SelectedItem is not FacilityGroupDTO selectedGroup)
                 return;
 
-            // Allow the same facility to be clicked again.
+            // Clear selection so the same item can be clicked again.
             FacilitiesList.SelectedItem = null;
 
-            var floors = (facility.LocationText ?? "")
-                .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                .Select(f => f.Trim())
-                .Where(f => !string.IsNullOrWhiteSpace(f))
-                .Distinct(StringComparer.OrdinalIgnoreCase)
+            // Only records belonging to this selected facility are passed.
+            var availableLocations = selectedGroup.Locations
+                .Where(f => f.FloorId.HasValue)
                 .ToList();
 
-            if (floors.Count == 0)
+            if (availableLocations.Count == 0)
             {
-                MessageBox.Show("No floors available for this facility.");
+                MessageBox.Show(
+                    "No floor information is available for this facility.",
+                    "Facility Information",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
                 return;
             }
 
-            var floorWindow = new Window
+            // Open the separate XAML-based locations window.
+            var locationWindow = new FacilityLocationsWindow(
+                selectedGroup,
+                _allFloors)
             {
-                Title = facility.Name + " - Select Floor",
-                Width = 520,
-                Height = 580,
                 Owner = this,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner,
-                ResizeMode = ResizeMode.NoResize,
-                Background = new SolidColorBrush(
-                    Color.FromRgb(244, 247, 251))
+                WindowStartupLocation = WindowStartupLocation.CenterOwner
             };
 
-            var panel = new StackPanel
-            {
-                Margin = new Thickness(30)
-            };
-
-            panel.Children.Add(new TextBlock
-            {
-                Text = facility.Name,
-                FontSize = 30,
-                FontWeight = FontWeights.Bold,
-                Foreground = new SolidColorBrush(
-                    Color.FromRgb(10, 25, 47)),
-                TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(0, 0, 0, 10)
-            });
-
-            panel.Children.Add(new TextBlock
-            {
-                Text = "Select a floor",
-                FontSize = 20,
-                Margin = new Thickness(0, 0, 0, 20)
-            });
-
-            foreach (string floor in floors)
-            {
-                var floorButton = new Button
-                {
-                    Content = floor,
-                    FontSize = 22,
-                    FontWeight = FontWeights.SemiBold,
-                    Height = 65,
-                    Margin = new Thickness(0, 0, 0, 12),
-                    Background = new SolidColorBrush(
-                        Color.FromRgb(245, 158, 11)),
-                    Foreground = Brushes.White,
-                    BorderThickness = new Thickness(0),
-                    Cursor = System.Windows.Input.Cursors.Hand
-                };
-
-                floorButton.Click += (s, args) =>
-                {
-                    var detailsWindow = new FacilitiesDetailsWindow(
-                        facility,
-                        floor)
-                    {
-                        Owner = floorWindow,
-                        WindowStartupLocation =
-                            WindowStartupLocation.CenterOwner
-                    };
-
-                    detailsWindow.ShowDialog();
-                };
-
-                panel.Children.Add(floorButton);
-            }
-
-            var closeButton = new Button
-            {
-                Content = "Back",
-                Height = 45,
-                FontSize = 18,
-                Margin = new Thickness(0, 10, 0, 0)
-            };
-
-            closeButton.Click += (s, args) => floorWindow.Close();
-            panel.Children.Add(closeButton);
-
-            floorWindow.Content = new ScrollViewer
-            {
-                Content = panel,
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto
-            };
-
-            floorWindow.ShowDialog();
+            locationWindow.ShowDialog();
         }
 
+        // Clear the search placeholder.
         private void SearchBox_GotFocus(
             object sender, RoutedEventArgs e)
         {
@@ -231,6 +207,7 @@ namespace SmartMall.Kiosk
             }
         }
 
+        // Back button.
         private void Back_Click(
             object sender, RoutedEventArgs e)
         {
@@ -238,28 +215,61 @@ namespace SmartMall.Kiosk
         }
     }
 
+    // One facility record returned by the API.
     public class KioskFacilityDTO
     {
         public int Id { get; set; }
 
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; set; } = "";
 
-        public string Description { get; set; } = string.Empty;
+        public string Description { get; set; } = "";
 
-        public string IconUrl { get; set; } = string.Empty;
+        public string IconUrl { get; set; } = "";
 
         public int? CategoryId { get; set; }
 
-        public string CategoryName { get; set; } = string.Empty;
+        public string CategoryName { get; set; } = "";
 
         public int? FloorId { get; set; }
 
-        public string LocationText { get; set; } = string.Empty;
+        public int? MapNodeId { get; set; }
 
-        public string OpenTime { get; set; } = string.Empty;
+        public double MapX { get; set; }
 
-        public string CloseTime { get; set; } = string.Empty;
+        public double MapY { get; set; }
 
-        public string HotlineNumber { get; set; } = string.Empty;
+        public string LocationText { get; set; } = "";
+
+        public string OpenTime { get; set; } = "";
+
+        public string CloseTime { get; set; } = "";
+
+        public string HotlineNumber { get; set; } = "";
+    }
+
+    // A group of records with the same facility name.
+    public class FacilityGroupDTO
+    {
+        public string Name { get; set; } = "";
+
+        public string Description { get; set; } = "";
+
+        public string IconUrl { get; set; } = "";
+
+
+
+        public string LocationText { get; set; } = "";
+
+        public List<KioskFacilityDTO> Locations { get; set; } = new();
+    }
+
+    // Floor information returned by api/Floors.
+    public class KioskFloorDTO
+    {
+        public int Id { get; set; }
+
+        public string Name { get; set; } = "";
+
+        public int Level { get; set; }
     }
 }
