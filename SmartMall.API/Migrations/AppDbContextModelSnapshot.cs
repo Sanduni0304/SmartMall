@@ -146,6 +146,9 @@ namespace SmartMall.API.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("MapNodeId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -157,73 +160,9 @@ namespace SmartMall.API.Migrations
 
                     b.HasIndex("FloorId");
 
-                    b.ToTable("Facilities");
+                    b.HasIndex("MapNodeId");
 
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Description = "",
-                            IconUrl = "restrooms_icon.png",
-                            LocationText = "Level 1, 2, 3",
-                            Name = "Restrooms"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Description = "",
-                            IconUrl = "prayer_room_icon.png",
-                            LocationText = "Level 2",
-                            Name = "Prayer Room"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Description = "",
-                            IconUrl = "baby_care_icon.png",
-                            LocationText = "Level 1",
-                            Name = "Baby Care Room"
-                        },
-                        new
-                        {
-                            Id = 4,
-                            Description = "",
-                            IconUrl = "atm_icon.png",
-                            LocationText = "Level 1, 2",
-                            Name = "ATM Machines"
-                        },
-                        new
-                        {
-                            Id = 5,
-                            Description = "",
-                            IconUrl = "info_desk_icon.png",
-                            LocationText = "Ground Floor",
-                            Name = "Information Desk"
-                        },
-                        new
-                        {
-                            Id = 6,
-                            Description = "",
-                            IconUrl = "first_aid_icon.png",
-                            LocationText = "Level 1",
-                            Name = "First Aid"
-                        },
-                        new
-                        {
-                            Id = 7,
-                            Description = "",
-                            IconUrl = "wheelchair_icon.png",
-                            LocationText = "All Levels",
-                            Name = "Wheelchair Access"
-                        },
-                        new
-                        {
-                            Id = 8,
-                            Description = "",
-                            IconUrl = "elevators_icon.png",
-                            LocationText = "All Levels",
-                            Name = "Elevators & Escalators"
-                        });
+                    b.ToTable("Facilities");
                 });
 
             modelBuilder.Entity("SmartMall.API.Models.Floor", b =>
@@ -310,7 +249,7 @@ namespace SmartMall.API.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<double>("Distance")
+                    b.Property<double?>("Distance")
                         .HasColumnType("double precision");
 
                     b.Property<int>("EndNodeId")
@@ -505,8 +444,14 @@ namespace SmartMall.API.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<int?>("MapNodeId")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("ShopId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("StoreName")
+                        .HasColumnType("text");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -642,7 +587,13 @@ namespace SmartMall.API.Migrations
                         .WithMany()
                         .HasForeignKey("FloorId");
 
+                    b.HasOne("SmartMall.API.Models.MapNode", "MapNode")
+                        .WithMany()
+                        .HasForeignKey("MapNodeId");
+
                     b.Navigation("Floor");
+
+                    b.Navigation("MapNode");
                 });
 
             modelBuilder.Entity("SmartMall.API.Models.FoodDining", b =>
