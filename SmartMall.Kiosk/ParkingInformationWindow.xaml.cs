@@ -61,7 +61,7 @@ namespace SmartMall.Kiosk
         private void FindYourCar_Click(object sender, RoutedEventArgs e)
         {
             // Use the same mobile website address as the working shop QR.
-            const string parkingPageUrl = "http://10.101.88.123:5173/?mode=find-car";
+            const string parkingPageUrl = "http://172.28.183.123:5173/?mode=find-car";
 
             try
             {
