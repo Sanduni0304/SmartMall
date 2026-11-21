@@ -17,7 +17,7 @@ builder.Services.AddCors(options =>
     {
         policy.WithOrigins(
             "http://localhost:5173",
-            "http://10.138.126.1:5173"
+            "http://172.28.183.123:5173"
         )
         .AllowAnyHeader()
         .AllowAnyMethod();

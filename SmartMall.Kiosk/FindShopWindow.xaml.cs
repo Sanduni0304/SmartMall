@@ -43,8 +43,8 @@ namespace SmartMall.Kiosk
 
                 // Note: Removed manual event subscriptions here if they are already set in XAML.
                 // If they are NOT set in XAML, you can uncomment the two lines below:
-                 SearchBox.TextChanged += SearchBox_TextChanged;
-                 CategoryList.SelectionChanged += CategoryList_SelectionChanged;
+                SearchBox.TextChanged += SearchBox_TextChanged;
+                CategoryList.SelectionChanged += CategoryList_SelectionChanged;
             }
             catch (Exception ex)
             {

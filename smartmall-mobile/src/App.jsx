@@ -1,12 +1,52 @@
-
 import { useEffect, useState } from "react";
 import api from "./api/axios";
-import FindYourCar from "./FindYourCar"; 
+import FindYourCar from "./FindYourCar";
+import "./ShopNavigation.css";
+
+// Floor IDs and canvas sizes match the new kiosk configuration.
+const FLOOR_MAPS = {
+  1: {
+    name: "Ground floor",
+    image: "/maps/FLOOR_DEMARCATE_-_GROUND_FLOOR.svg",
+    width: 1058,
+    height: 1346,
+  },
+
+  2: {
+    name: "Level 1",
+    image: "/maps/FLOOR_DEMARCATE_-_FIRST_FLOOR.svg",
+    width: 1047,
+    height: 1390,
+  },
+};
+
+// Keep route order, including routes that return to an earlier floor.
+function splitRouteByFloor(path) {
+  const segments = [];
+
+  for (const node of path) {
+    const previousSegment = segments[segments.length - 1];
+
+    if (
+      !previousSegment ||
+      previousSegment.floorId !== node.floorId
+    ) {
+      segments.push({
+        floorId: node.floorId,
+        nodes: [node],
+      });
+    } else {
+      previousSegment.nodes.push(node);
+    }
+  }
+
+  return segments;
+}
 
 export default function App() {
   const params = new URLSearchParams(window.location.search);
 
-  // The parking QR link uses ?mode=find-car to open the parking form.
+  // Keep the existing parking QR flow.
   if (params.get("mode") === "find-car") {
     return <FindYourCar />;
   }
@@ -17,17 +57,16 @@ export default function App() {
 function ShopNavigation() {
   const [status, setStatus] = useState("Loading navigation...");
   const [route, setRoute] = useState([]);
-  const [shopName, setShopName] = useState("");
+  const [segmentIndex, setSegmentIndex] = useState(0);
 
   useEffect(() => {
+    const controller = new AbortController();
+
     async function loadRoute() {
       const params = new URLSearchParams(window.location.search);
 
       const startNodeId = Number(params.get("startNode"));
       const destinationId = Number(params.get("destNode"));
-      const selectedShop = params.get("shop") || "";
-
-      setShopName(selectedShop);
 
       if (
         !Number.isInteger(startNodeId) ||
@@ -35,139 +74,203 @@ function ShopNavigation() {
         !Number.isInteger(destinationId) ||
         destinationId <= 0
       ) {
-        setStatus("Invalid navigation link. Please scan the kiosk QR code again.");
+        setStatus(
+          "Invalid navigation link. Please scan the kiosk QR code again."
+        );
+
         return;
       }
 
       try {
-        setStatus("Loading navigation route...");
+        if (!import.meta.env.VITE_API_BASE_URL) {
+          throw new Error(
+            "API URL is missing. Set VITE_API_BASE_URL and restart Vite."
+          );
+        }
 
         const response = await api.get("/Map/route", {
           params: {
             startId: startNodeId,
             destNode: destinationId,
           },
+          signal: controller.signal,
         });
 
-        if (!Array.isArray(response.data) || response.data.length === 0) {
-          setRoute([]);
-          setStatus("No route found.");
-          return;
+        const path = response.data;
+
+        if (!Array.isArray(path) || path.length === 0) {
+          throw new Error("No route found.");
         }
 
-        setRoute(response.data);
+        // Check that every route point can be displayed.
+        for (const node of path) {
+          if (!FLOOR_MAPS[node.floorId]) {
+            throw new Error(
+              `No map is configured for floor ${node.floorId}.`
+            );
+          }
+
+          if (
+            !Number.isFinite(node.x) ||
+            !Number.isFinite(node.y)
+          ) {
+            throw new Error(
+              "The route contains invalid map coordinates."
+            );
+          }
+        }
+
+        setRoute(path);
+        setSegmentIndex(0);
         setStatus("Navigation route loaded successfully!");
       } catch (error) {
-        console.error("Route loading error:", error);
+        // Ignore an unfinished request when the component is removed.
+        if (controller.signal.aborted) return;
 
-        setStatus(
-          `Failed to load route: ${
-            error.response?.data?.message ||
-            error.message
-          }`
-        );
+        const body = error.response?.data;
+
+        const message =
+          typeof body === "string"
+            ? body
+            : body?.message || error.message;
+
+        setRoute([]);
+        setStatus(`Failed to load route: ${message}`);
       }
     }
 
     loadRoute();
+
+    return () => controller.abort();
   }, []);
 
+  const segments = splitRouteByFloor(route);
+  const segment = segments[segmentIndex];
+
+  const floor = segment
+    ? FLOOR_MAPS[segment.floorId]
+    : null;
+
+  const isFirstSegment = segmentIndex === 0;
+  const isLastSegment = segmentIndex === segments.length - 1;
+
+  const nextSegment = segments[segmentIndex + 1];
+  const destination = route[route.length - 1];
+
+  const start = segment?.nodes[0];
+  const end = segment?.nodes[segment.nodes.length - 1];
+
   return (
-    <main
-      style={{
-        padding: "20px",
-        fontFamily: "Arial, sans-serif",
-        maxWidth: "900px",
-        margin: "0 auto",
-      }}
-    >
+    <main className="navigation-page">
       <h1>SmartMall Navigation</h1>
 
-      <p>{status}</p>
+      <p className="navigation-status" role="status">
+        {status}
+      </p>
 
-      <h2>{shopName ? `Route to ${shopName}` : "Mall Map"}</h2>
-
-      <svg
-        viewBox="0 0 800 600"
-        role="img"
-        aria-label="Mall navigation map"
-        style={{
-          display: "block",
-          width: "100%",
-          height: "auto",
-          border: "1px solid #ccc",
-          borderRadius: "8px",
-        }}
-      >
-        {/* Same mall map used by the Kiosk */}
-        <image
-          href="/mall_map.jpeg"
-          x="0"
-          y="0"
-          width="800"
-          height="600"
-          preserveAspectRatio="none"
-        />
-
-        {/* Navigation route */}
-        {route.length > 1 && (
-          <polyline
-            points={route
-              .map((node) => `${node.x},${node.y}`)
-              .join(" ")}
-            fill="none"
-            stroke="#0066ff"
-            strokeWidth="6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        )}
-
-        {/* Kiosk starting point */}
-        {route.length > 0 && (
-          <circle
-            cx={route[0].x}
-            cy={route[0].y}
-            r="10"
-            fill="green"
-            stroke="white"
-            strokeWidth="3"
-          />
-        )}
-
-        {/* Destination point */}
-        {route.length > 0 && (
-          <circle
-            cx={route[route.length - 1].x}
-            cy={route[route.length - 1].y}
-            r="12"
-            fill="orange"
-            stroke="white"
-            strokeWidth="3"
-          />
-        )}
-      </svg>
-
-      {route.length > 0 && (
+      {segment && floor && (
         <>
-          <h3>
-            Destination: {route[route.length - 1].name}
-          </h3>
+          <h2>Route to {destination.name}</h2>
 
-          <p>
-            Start: {route[0].name}
-            <br />
-            Destination: {route[route.length - 1].name}
-            <br />
-            Total route points: {route.length}
+          <p className="navigation-step">
+            Step {segmentIndex + 1} of {segments.length}
+            {" — "}
+            {floor.name}
           </p>
 
-          <p>
-            <span style={{ color: "green" }}>●</span> Kiosk
-            {"  "}
-            <span style={{ color: "orange" }}>●</span> Destination
-            {"  "}
-            <span style={{ color: "#0066ff" }}>━</span> Route
+          <svg
+            className="navigation-map"
+            viewBox={`0 0 ${floor.width} ${floor.height}`}
+            role="img"
+            aria-label={`Navigation route on ${floor.name}`}
+          >
+            {/* Fit the floor SVG inside the kiosk canvas size. */}
+            <image
+              href={floor.image}
+              x="0"
+              y="0"
+              width={floor.width}
+              height={floor.height}
+              preserveAspectRatio="xMidYMid meet"
+            />
+
+            {/* Draw an animated dashed route on the current floor. */}
+            {segment.nodes.length > 1 && (
+              <polyline
+                points={segment.nodes
+                  .map((node) => `${node.x},${node.y}`)
+                  .join(" ")}
+                fill="none"
+                stroke="#0066ff"
+                strokeWidth="6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray="12 12"
+              >
+                <animate
+                  attributeName="stroke-dashoffset"
+                  from="48"
+                  to="0"
+                  dur="2s"
+                  repeatCount="indefinite"
+                />
+              </polyline>
+            )}
+
+            {/* Kiosk or arrival point on the current floor. */}
+            <circle
+              cx={start.x}
+              cy={start.y}
+              r="10"
+              fill={isFirstSegment ? "green" : "#0066ff"}
+              stroke="white"
+              strokeWidth="3"
+            />
+
+            {/* Destination or connection to the next floor. */}
+            <circle
+              cx={end.x}
+              cy={end.y}
+              r="12"
+              fill={isLastSegment ? "orange" : "#7c3aed"}
+              stroke="white"
+              strokeWidth="3"
+            />
+          </svg>
+
+          <p className="navigation-instruction">
+            {isLastSegment
+              ? `Destination on this floor: ${destination.name}`
+              : `Follow the route to the floor connection, then continue to ${
+                  FLOOR_MAPS[nextSegment.floorId].name
+                }.`}
+          </p>
+
+          {route.length === 1 && (
+            <p>You are already at the destination.</p>
+          )}
+
+          <div className="navigation-controls">
+            <button
+              type="button"
+              disabled={isFirstSegment}
+              onClick={() => setSegmentIndex(segmentIndex - 1)}
+            >
+              Previous step
+            </button>
+
+            <button
+              type="button"
+              disabled={isLastSegment}
+              onClick={() => setSegmentIndex(segmentIndex + 1)}
+            >
+              Next step
+            </button>
+          </div>
+
+          <p className="navigation-legend">
+            Green — kiosk · Blue — route or floor arrival ·
+            Purple — floor connection · Orange — destination
           </p>
         </>
       )}
