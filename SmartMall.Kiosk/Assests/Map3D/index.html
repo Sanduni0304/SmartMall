@@ -1,0 +1,259 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>SmartMall 3D Map</title>
+    <style>
+        html, body {
+            margin: 0;
+            height: 100%;
+            overflow: hidden;
+            background: #F2F7FC;
+            font-family: "Segoe UI", sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        canvas {
+            display: block;
+            touch-action: none;
+            outline: none;
+        }
+
+        #floorLabel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #10264A;
+            color: #fff;
+            font-weight: 700;
+            font-size: 18px;
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        #zoom {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #fff;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 5px;
+            display: flex;
+            flex-direction: column;
+        }
+
+            #zoom button {
+                width: 56px;
+                height: 52px;
+                border: 0;
+                background: #fff;
+                color: #10264A;
+                font-size: 28px;
+                border-radius: 8px;
+                cursor: pointer;
+            }
+
+                #zoom button:active {
+                    background: #EDF3FA;
+                }
+
+            #zoom hr {
+                width: 80%;
+                border: 0;
+                border-top: 1px solid #E2E8F0;
+                margin: 2px auto;
+            }
+
+        #status {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #64748B;
+            pointer-events: none;
+        }
+    </style>
+
+    <script type="importmap">
+        {
+          "imports": {
+            "three": "./lib/three.module.js",
+            "three/addons/": "./lib/addons/"
+          }
+        }
+    </script>
+</head>
+
+<body>
+    <div id="floorLabel">FIRST FLOOR</div>
+
+    <div id="zoom">
+        <button id="zin">+</button>
+        <hr>
+        <button id="zout">−</button>
+        <hr>
+        <button id="zreset">⟲</button>
+    </div>
+
+    <div id="status">Loading 3D map…</div>
+
+    <script type="module">
+// @ts-nocheck
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+// one .glb file per floor
+const FLOOR_FILES = {
+          ground: 'ground_floor_3d.glb',
+          first:  'first_floor_3d.glb'
+};
+
+// ---------- scene ----------
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xF2F7FC);
+
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 5000);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.4));
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(30, 60, 20);
+scene.add(sun);
+
+// ---------- touch controls ----------
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI / 2.05;   // cannot go under the floor
+controls.screenSpacePanning = true;
+controls.zoomToCursor = true;              // pinch/scroll zooms toward the touched point
+// one finger = rotate, two fingers = pinch zoom + move
+controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+
+// ---------- floors ----------
+const label  = document.getElementById('floorLabel');
+const status = document.getElementById('status');
+const home   = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
+const models = {};              // loaded floors: { ground: Object3D, first: Object3D }
+let currentFloor = 'first';
+
+// Box around the real mall content, ignoring a huge flat ground plane
+function contentBox(root) {
+          root.updateWorldMatrix(true, true);
+
+          const items = [];
+          root.traverse(o => {
+            if (o.isMesh) items.push(new THREE.Box3().setFromObject(o));
+          });
+
+          const whole = new THREE.Box3();
+          items.forEach(b => whole.union(b));
+          const ws = whole.getSize(new THREE.Vector3());
+
+          const box = new THREE.Box3();
+          items.forEach(b => {
+            const s = b.getSize(new THREE.Vector3());
+            const isBasePlane = s.x > ws.x * 0.8 && s.z > ws.z * 0.8 &&
+                                s.y < Math.max(s.x, s.z) * 0.05;
+            if (!isBasePlane) box.union(b);
+          });
+
+          return box.isEmpty() ? whole : box;
+}
+
+function frame(obj) {
+          const box = contentBox(obj);
+          const size = box.getSize(new THREE.Vector3());
+          const center = box.getCenter(new THREE.Vector3());
+          const radius = Math.max(size.x, size.y, size.z);
+          const dist = (radius / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))) * 1.3;
+
+          camera.position.copy(center).addScaledVector(new THREE.Vector3(0, 0.8, 1).normalize(), dist);
+          controls.target.copy(center);
+          controls.minDistance = dist * 0.1;    // can zoom much closer
+          controls.maxDistance = dist * 6;      // can still zoom out to see the whole plane
+          camera.near = dist / 200;
+          camera.far = dist * 50;
+          camera.updateProjectionMatrix();
+
+          home.pos.copy(camera.position);
+          home.target.copy(center);
+          controls.update();
+}
+
+// Called from C#: showFloor('ground') or showFloor('first')
+window.showFloor = (name) => {
+          currentFloor = name;
+          label.textContent = name === 'ground' ? 'GROUND FLOOR' : 'FIRST FLOOR';
+
+          Object.entries(models).forEach(([key, m]) => { m.visible = (key === name); });
+
+          if (models[name]) {
+            status.style.display = 'none';
+            frame(models[name]);
+          } else {
+            status.textContent = 'Loading 3D map…';
+            status.style.display = 'flex';
+          }
+};
+
+const loader = new GLTFLoader();
+Object.entries(FLOOR_FILES).forEach(([key, file]) => {
+          loader.load(
+            file,
+            (gltf) => {
+              gltf.scene.visible = false;
+              scene.add(gltf.scene);
+              models[key] = gltf.scene;
+              if (key === currentFloor) window.showFloor(currentFloor);
+            },
+            undefined,
+            (err) => {
+              console.error('Failed to load ' + file, err);
+              if (key === currentFloor) {
+                status.textContent = 'Could not load ' + file;
+                status.style.display = 'flex';
+              }
+            }
+          );
+});
+
+// ---------- zoom buttons ----------
+function zoom(factor) {
+          const offset = camera.position.clone().sub(controls.target).multiplyScalar(factor);
+          offset.setLength(THREE.MathUtils.clamp(offset.length(), controls.minDistance, controls.maxDistance));
+          camera.position.copy(controls.target).add(offset);
+}
+
+document.getElementById('zin').onclick    = () => zoom(0.7);
+document.getElementById('zout').onclick   = () => zoom(1.4);
+document.getElementById('zreset').onclick = () => {
+          camera.position.copy(home.pos);
+          controls.target.copy(home.target);
+          controls.update();
+};
+
+// ---------- render loop ----------
+addEventListener('resize', () => {
+          camera.aspect = innerWidth / innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(innerWidth, innerHeight);
+});
+
+renderer.setAnimationLoop(() => {
+          controls.update();
+          renderer.render(scene, camera);
+});
+    </script>
+</body>
+</html>

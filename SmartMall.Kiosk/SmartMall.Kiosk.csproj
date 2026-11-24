@@ -18,14 +18,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Assests\Maps\FLOOR_DEMARCATE_-_FIRST_FLOOR.svg" />
-    <None Remove="Assests\Maps\FLOOR_DEMARCATE_-_GROUND_FLOOR - Copy.svg" />
-    <None Remove="Assests\Maps\FLOOR_DEMARCATE_-_GROUND_FLOOR .svg" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.12" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
     <PackageReference Include="SharpVectors.Wpf" Version="1.8.6" />
     <PackageReference Include="Supabase" Version="8.3.1" />
   </ItemGroup>
@@ -39,9 +34,10 @@
     <Folder Include="Images\" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Resource Include="Assests\Maps\FLOOR_DEMARCATE_-_FIRST_FLOOR.svg" />
-    <Resource Include="Assests\Maps\FLOOR_DEMARCATE_-_GROUND_FLOOR.svg" />
-  </ItemGroup>
+	<ItemGroup>
+		<None Update="Assests\Map3D\**\*">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
 
 </Project>

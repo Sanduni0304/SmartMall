@@ -1,129 +1,89 @@
-﻿using System.Windows;
+﻿using System.IO;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
+using Microsoft.Web.WebView2.Core;
 
 namespace SmartMall.Kiosk
 {
     public partial class MallMapWindow : Window
     {
-        private double _zoomLevel = 1.0;
-
         public MallMapWindow()
         {
             InitializeComponent();
+
+            // Show the page background while the 3D page loads.
+            Map3D.DefaultBackgroundColor = System.Drawing.Color.FromArgb(242, 247, 252);
+
+            Loaded += async (_, _) => await InitMapAsync();
         }
 
-        // Display the selected floor's map.
-        private void FloorButton_Click(object sender, RoutedEventArgs e)
+        // Start WebView2 and open the local 3D map page.
+        private async Task InitMapAsync()
+        {
+            try
+            {
+                // Keep WebView2 data in LocalAppData (safe when installed in Program Files).
+                string userData = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "SmartMallKiosk", "WebView2");
+
+                var env = await CoreWebView2Environment.CreateAsync(null, userData);
+                await Map3D.EnsureCoreWebView2Async(env);
+
+                // Kiosk settings.
+                var settings = Map3D.CoreWebView2.Settings;
+                settings.AreDefaultContextMenusEnabled = false;
+                settings.IsZoomControlEnabled = false;
+                settings.IsStatusBarEnabled = false;
+                settings.AreDevToolsEnabled = true;   // set to false for the final kiosk build
+
+                // Map Assests/Map3D (next to the .exe) to a virtual address.
+                string mapFolder = Path.Combine(AppContext.BaseDirectory, "Assests", "Map3D");
+                Map3D.CoreWebView2.SetVirtualHostNameToFolderMapping(
+                    "smartmall.local", mapFolder,
+                    CoreWebView2HostResourceAccessKind.Allow);
+
+                Map3D.CoreWebView2.Navigate("https://smartmall.local/index.html");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Could not start the 3D map.\n\n" + ex.Message,
+                    "Mall Map", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        // Switch the 3D map to the selected floor.
+        private async void FloorButton_Click(object sender, RoutedEventArgs e)
         {
             if (sender is not Button button)
                 return;
 
-            string selectedFloor = button.Tag?.ToString() ?? "";
+            string floor = button.Tag?.ToString() ?? "first";
 
-            string imagePath = selectedFloor switch
+            SetActiveFloorButton(button);
+
+            if (Map3D.CoreWebView2 != null)
+                await Map3D.CoreWebView2.ExecuteScriptAsync($"showFloor('{floor}')");
+        }
+
+        // Highlight the selected floor button.
+        private void SetActiveFloorButton(Button active)
+        {
+            foreach (Button b in new[] { GroundFloorButton, FirstFloorButton })
             {
-                "Ground Floor" =>
-                    "pack://application:,,,/SmartMall.Kiosk;component/Images/mall_map_ground.png",
+                bool isActive = b == active;
 
-                "First Floor" =>
-                    "pack://application:,,,/SmartMall.Kiosk;component/Images/mall_map.jpeg",
+                b.Background = isActive
+                    ? new SolidColorBrush(Color.FromRgb(8, 102, 217))
+                    : new SolidColorBrush(Color.FromRgb(237, 243, 250));
 
-                "Second Floor" =>
-                    "pack://application:,,,/SmartMall.Kiosk;component/Images/mall_map_2.png",
+                b.Foreground = isActive
+                    ? Brushes.White
+                    : new SolidColorBrush(Color.FromRgb(16, 38, 74));
 
-                _ => ""
-            };
-
-            if (string.IsNullOrEmpty(imagePath))
-                return;
-
-            // Load the selected map image.
-            FloorMapImage.Source = new BitmapImage(
-                new Uri(imagePath, UriKind.Absolute));
-
-            // Update the floor title.
-            FloorTitle.Text = selectedFloor.ToUpper();
-
-            // Reset zoom when changing floors.
-            _zoomLevel = 1.0;
-            UpdateZoom();
-
-            MapScrollViewer.ScrollToHorizontalOffset(0);
-            MapScrollViewer.ScrollToVerticalOffset(0);
-
-            // Update the selected floor button's appearance.
-            foreach (Button floorButton in FindVisualChildren<Button>(this))
-            {
-                if (floorButton.Tag is string floorName &&
-                    (floorName == "Ground Floor" ||
-                     floorName == "First Floor" ||
-                     floorName == "Second Floor"))
-                {
-                    floorButton.Background =
-                        new SolidColorBrush(Color.FromRgb(237, 243, 250));
-
-                    floorButton.Foreground =
-                        new SolidColorBrush(Color.FromRgb(16, 38, 74));
-                }
-            }
-
-            button.Background =
-                new SolidColorBrush(Color.FromRgb(8, 102, 217));
-
-            button.Foreground = Brushes.White;
-        }
-
-        // Zoom in.
-        private void ZoomIn_Click(object sender, RoutedEventArgs e)
-        {
-            _zoomLevel = Math.Min(_zoomLevel + 0.25, 3.0);
-            UpdateZoom();
-        }
-
-        // Zoom out.
-        private void ZoomOut_Click(object sender, RoutedEventArgs e)
-        {
-            _zoomLevel = Math.Max(_zoomLevel - 0.25, 0.5);
-            UpdateZoom();
-        }
-
-        // Reset zoom.
-        private void ResetZoom_Click(object sender, RoutedEventArgs e)
-        {
-            _zoomLevel = 1.0;
-            UpdateZoom();
-
-            MapScrollViewer.ScrollToHorizontalOffset(0);
-            MapScrollViewer.ScrollToVerticalOffset(0);
-        }
-
-        // Apply the zoom level to the map.
-        private void UpdateZoom()
-        {
-            MapScaleTransform.ScaleX = _zoomLevel;
-            MapScaleTransform.ScaleY = _zoomLevel;
-
-            MapViewbox.UpdateLayout();
-        }
-
-        // Find floor buttons in the window.
-        private static IEnumerable<T> FindVisualChildren<T>(
-            DependencyObject parent) where T : DependencyObject
-        {
-            int childCount = VisualTreeHelper.GetChildrenCount(parent);
-
-            for (int i = 0; i < childCount; i++)
-            {
-                DependencyObject child =
-                    VisualTreeHelper.GetChild(parent, i);
-
-                if (child is T item)
-                    yield return item;
-
-                foreach (T descendant in FindVisualChildren<T>(child))
-                    yield return descendant;
+                b.FontWeight = isActive ? FontWeights.Bold : FontWeights.Normal;
             }
         }
 
@@ -132,6 +92,12 @@ namespace SmartMall.Kiosk
             MainWindow mainWindow = new MainWindow();
             mainWindow.Show();
             this.Close();
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            Map3D.Dispose();   // release the browser process
+            base.OnClosed(e);
         }
     }
 }
