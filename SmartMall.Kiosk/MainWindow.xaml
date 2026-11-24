@@ -43,7 +43,7 @@
                 <!-- Right Panel (Images) -->
             </Grid.ColumnDefinitions>
 
-            <!-- LEFT PANEL: Text, Search, and 4 Buttons -->
+            <!-- LEFT PANEL: Text, Search, and 5 Buttons -->
             <StackPanel Grid.Column="0" Margin="0,0,40,10">
 
                 <TextBlock Text="Welcome to" FontSize="42" Foreground="#333333"/>
@@ -51,7 +51,7 @@
                 <TextBlock Text="Discover shops, dining, entertainment and more&#x0a;for a complete mall experience." 
                            FontSize="20" Foreground="#666666" Margin="0,0,0,30" LineHeight="28"/>
 
-                <!-- Search Bar -->
+                <!-- CHANGED: Search Bar -->
                 <Border BorderBrush="#DDDDDD" BorderThickness="1" CornerRadius="5" Margin="0,0,0,40" Height="60" Background="White">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -59,11 +59,26 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="80"/>
                         </Grid.ColumnDefinitions>
+
                         <TextBlock Grid.Column="0" Text="🔍" FontSize="24" Margin="15,0" VerticalAlignment="Center" Foreground="#999999"/>
-                        <TextBox Grid.Column="1" Text="Search shops, food, facilities..." FontSize="18" Foreground="#999999" 
-                                 BorderThickness="0" VerticalAlignment="Center" Background="Transparent"/>
+
+                        <!-- Real input box -->
+                        <TextBox x:Name="SearchBox" Grid.Column="1" FontSize="18" Foreground="#333333"
+                                 BorderThickness="0" VerticalAlignment="Center" Background="Transparent"
+                                 KeyDown="SearchBox_KeyDown" TextChanged="SearchBox_TextChanged"/>
+
+                        <!-- Placeholder (hidden once the user types) -->
+                        <TextBlock x:Name="SearchPlaceholder" Grid.Column="1" Text="Search shops, food, facilities..."
+                                   FontSize="18" Foreground="#999999" VerticalAlignment="Center"
+                                   Margin="2,0,0,0" IsHitTestVisible="False"/>
+
+                        <!-- Search button -->
                         <Border Grid.Column="2" Background="#0056B3" CornerRadius="0,4,4,0">
-                            <TextBlock Text="🔍" FontSize="24" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Button x:Name="SearchButton" Background="Transparent" BorderThickness="0"
+                                    Cursor="Hand" Click="SearchButton_Click">
+                                <TextBlock Text="🔍" FontSize="24" Foreground="White"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Button>
                         </Border>
                     </Grid>
                 </Border>
@@ -131,9 +146,9 @@
 
                 <!-- Top Hero Image Placeholder -->
                 <Image Source="/Images/smartmall_1.png"
-       Stretch="UniformToFill"
-       HorizontalAlignment="Stretch"
-       VerticalAlignment="Stretch"/>
+                       Stretch="UniformToFill"
+                       HorizontalAlignment="Stretch"
+                       VerticalAlignment="Stretch"/>
 
                 <!-- Bottom Explore More Block -->
                 <Grid Grid.Row="1">
@@ -152,7 +167,7 @@
                     </Border>
 
                     <Image Source="/Images/smartmall_2.png"
-       Stretch="UniformToFill" Grid.Column="1"/>
+                           Stretch="UniformToFill" Grid.Column="1"/>
                 </Grid>
             </Grid>
         </Grid>

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using SmartMall.API.Services;
 
 namespace SmartMall.API
 {
@@ -10,8 +11,10 @@ namespace SmartMall.API
 
             // Add services to the container.
             builder.Services.AddControllers();
+           
 
-builder.Services.AddCors(options =>
+
+            builder.Services.AddCors(options =>
 {
     options.AddPolicy("SmartMallFrontend", policy =>
     {
@@ -41,6 +44,7 @@ builder.Services.AddCors(options =>
                             maxRetryDelay: TimeSpan.FromSeconds(10),
                             errorCodesToAdd: null);
                     }));
+            builder.Services.AddScoped<SearchService>();
 
             var app = builder.Build();
 
