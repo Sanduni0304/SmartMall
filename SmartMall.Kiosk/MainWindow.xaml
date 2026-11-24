@@ -145,7 +145,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- Top Hero Image Placeholder -->
-                <Image Source="/Images/smartmall_1.png"
+                <Image Source="/Assests/Mallinfo/mall2.jpeg"
                        Stretch="UniformToFill"
                        HorizontalAlignment="Stretch"
                        VerticalAlignment="Stretch"/>
@@ -166,7 +166,7 @@
                         </StackPanel>
                     </Border>
 
-                    <Image Source="/Images/smartmall_2.png"
+                    <Image Source="/Assests/Mallinfo/mall1.jpeg"
                            Stretch="UniformToFill" Grid.Column="1"/>
                 </Grid>
             </Grid>

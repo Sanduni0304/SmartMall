@@ -18,6 +18,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Assests\Mallinfo\gcc2.jpg" />
+    <None Remove="Assests\Mallinfo\mall1.jpeg" />
+    <None Remove="Assests\Mallinfo\mall2.jpeg" />
     <None Remove="Assests\Maps\FLOOR_DEMARCATE_-_FIRST_FLOOR.svg" />
     <None Remove="Assests\Maps\FLOOR_DEMARCATE_-_GROUND_FLOOR.svg" />
   </ItemGroup>
@@ -40,6 +43,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Assests\Mallinfo\gcc2.jpg" />
+    <Resource Include="Assests\Mallinfo\mall1.jpeg" />
+    <Resource Include="Assests\Mallinfo\mall2.jpeg" />
     <Resource Include="Assests\Maps\FLOOR_DEMARCATE_-_FIRST_FLOOR.svg" />
     <Resource Include="Assests\Maps\FLOOR_DEMARCATE_-_GROUND_FLOOR.svg" />
   </ItemGroup>
