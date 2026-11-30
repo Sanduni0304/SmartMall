@@ -24,7 +24,7 @@ namespace SmartMall.API.Controllers
             var shops = await _context.Shops
                 .Include(s => s.Category)
                 .Include(s => s.Floor)
-                .Include(s => s.MapNode) // 1. INCLUDE THE MAPNODES TABLE
+                .Include(s => s.MapNode) 
                 .Select(s => new ShopDTO
                 {
                     Id = s.Id,
@@ -59,7 +59,7 @@ namespace SmartMall.API.Controllers
             var shop = await _context.Shops
                 .Include(s => s.Category)
                 .Include(s => s.Floor)
-                .Include(s => s.MapNode) // 1. INCLUDE THE MAPNODES TABLE
+                .Include(s => s.MapNode)  
                 .FirstOrDefaultAsync(s => s.Id == id);
 
             if (shop == null) return NotFound();
@@ -103,7 +103,7 @@ namespace SmartMall.API.Controllers
                 OpenTime = shopDto.OpenTime,
                 CloseTime = shopDto.CloseTime,
                 HotlineNumber = shopDto.HotlineNumber,
-                MapNodeId = shopDto.MapNodeId // ADDED MAPNODEID
+                MapNodeId = shopDto.MapNodeId 
             };
 
             _context.Shops.Add(shop);
@@ -132,7 +132,7 @@ namespace SmartMall.API.Controllers
             shop.OpenTime = shopDto.OpenTime;
             shop.CloseTime = shopDto.CloseTime;
             shop.HotlineNumber = shopDto.HotlineNumber;
-            shop.MapNodeId = shopDto.MapNodeId; // ADDED MAPNODEID
+            shop.MapNodeId = shopDto.MapNodeId; 
 
             await _context.SaveChangesAsync();
             return NoContent();
