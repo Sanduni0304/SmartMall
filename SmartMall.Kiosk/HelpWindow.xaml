@@ -40,8 +40,9 @@
                 Margin="0,20,0,20"
                 Padding="20">
 
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel>
+            <ScrollViewer x:Name="ChatScrollViewer"
+              VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="ChatPanel">
 
                     <Border Background="#DBEAFE"
                             CornerRadius="10"

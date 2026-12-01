@@ -1,8 +1,9 @@
 ﻿
+using SmartMall.Kiosk.Services;
 using System;
 using System.Windows;
 using System.Windows.Controls;
-using SmartMall.Kiosk.Services;
+using System.Windows.Media;
 
 namespace SmartMall.Kiosk
 {
@@ -15,48 +16,88 @@ namespace SmartMall.Kiosk
             InitializeComponent();
         }
 
+        // Add customer or AI messages to the chat area
+        private void AddChatMessage(string message, bool isUser)
+        {
+            Border messageBorder = new Border
+            {
+                Background = isUser
+                    ? new SolidColorBrush(Color.FromRgb(219, 234, 254))
+                    : new SolidColorBrush(Color.FromRgb(241, 245, 249)),
+
+                CornerRadius = new CornerRadius(12),
+                Padding = new Thickness(15),
+                Margin = new Thickness(5, 8, 5, 8),
+                MaxWidth = 650,
+
+                HorizontalAlignment = isUser
+                    ? HorizontalAlignment.Right
+                    : HorizontalAlignment.Left
+            };
+
+            TextBlock messageText = new TextBlock
+            {
+                Text = message,
+                FontSize = 17,
+                TextWrapping = TextWrapping.Wrap,
+                Foreground = new SolidColorBrush(
+                    Color.FromRgb(30, 41, 59)
+                )
+            };
+
+            messageBorder.Child = messageText;
+
+            ChatPanel.Children.Add(messageBorder);
+
+            // Automatically scroll to the latest message
+            ChatScrollViewer.ScrollToEnd();
+        }
+
+        // Send customer question to the AI backend
         private async void SendButton_Click(object sender, RoutedEventArgs e)
         {
             string question = QuestionTextBox.Text.Trim();
 
             if (string.IsNullOrWhiteSpace(question))
             {
-                MessageBox.Show("Please enter a question.");
                 return;
             }
 
+            if (sender is not Button sendButton)
+            {
+                return;
+            }
+
+            // Display customer question
+            AddChatMessage(question, true);
+
+            // Clear input box
+            QuestionTextBox.Clear();
+
             try
             {
-                // Disable button while waiting for AI response
-                if (sender is Button sendButton)
-                {
-                    sendButton.IsEnabled = false;
-                    sendButton.Content = "Thinking...";
-                }
+                // Disable button while waiting for AI
+                sendButton.IsEnabled = false;
+                sendButton.Content = "Thinking...";
 
-                // Send question to ASP.NET Core API
+                // Get answer from AI backend
                 string answer = await _helpApi.AskQuestionAsync(question);
 
                 // Display AI response
-                MessageBox.Show(answer, "SmartMall AI Assistant");
-
-                // Clear input
-                QuestionTextBox.Clear();
+                AddChatMessage(answer, false);
             }
             catch (Exception)
             {
-                MessageBox.Show(
-                    "Unable to connect to SmartMall AI Assistant. Please try again.",
-                    "Connection Error"
+                AddChatMessage(
+                    "Sorry, I'm unable to connect right now. Please try again.",
+                    false
                 );
             }
             finally
             {
-                if (sender is Button sendButton)
-                {
-                    sendButton.IsEnabled = true;
-                    sendButton.Content = "Send";
-                }
+                // Re-enable Send button
+                sendButton.IsEnabled = true;
+                sendButton.Content = "Send";
             }
         }
     }
