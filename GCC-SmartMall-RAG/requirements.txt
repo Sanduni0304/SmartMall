@@ -8,3 +8,4 @@ langchain-text-splitters
 langchain-community
 pinecone
 pypdf
+psycopg2-binary
