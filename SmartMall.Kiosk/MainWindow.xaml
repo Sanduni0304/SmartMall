@@ -464,7 +464,8 @@
                 <!-- HELP -->
                 <Button Background="Transparent"
                         BorderThickness="0"
-                        Cursor="Hand">
+                        Cursor="Hand"
+                        Click="HelpButton_Click">
                     <StackPanel HorizontalAlignment="Center"
                                 VerticalAlignment="Center">
                         <TextBlock Text="❓"

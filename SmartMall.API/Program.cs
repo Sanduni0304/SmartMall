@@ -45,7 +45,7 @@ namespace SmartMall.API
                             errorCodesToAdd: null);
                     }));
             builder.Services.AddScoped<SearchService>();
-
+            builder.Services.AddHttpClient();
             var app = builder.Build();
 
             if (app.Environment.IsDevelopment())

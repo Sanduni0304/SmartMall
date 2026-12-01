@@ -241,5 +241,13 @@ namespace SmartMall.Kiosk
             MallMapWindow mallMapWindow = new MallMapWindow();
             mallMapWindow.Show();
         }
+
+
+        private void HelpButton_Click(object sender, RoutedEventArgs e)
+        {
+            HelpWindow helpWindow = new HelpWindow();
+            helpWindow.Show();
+        }
+
     }
 }

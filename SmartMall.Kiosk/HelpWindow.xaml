@@ -1,0 +1,91 @@
+﻿<Window x:Class="SmartMall.Kiosk.HelpWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SmartMall AI Assistant"
+        Height="750"
+        Width="1000"
+        WindowStartupLocation="CenterScreen"
+        Background="#F8FAFC">
+
+    <Grid Margin="25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- HEADER -->
+        <Border Grid.Row="0"
+                Background="#1E3A8A"
+                CornerRadius="12"
+                Padding="20">
+
+            <StackPanel>
+                <TextBlock Text="SmartMall AI Assistant"
+                           FontSize="28"
+                           FontWeight="Bold"
+                           Foreground="White"/>
+
+                <TextBlock Text="How can we help you today?"
+                           FontSize="16"
+                           Foreground="#DBEAFE"
+                           Margin="0,5,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- CHAT AREA -->
+        <Border Grid.Row="1"
+                Background="White"
+                CornerRadius="12"
+                Margin="0,20,0,20"
+                Padding="20">
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+
+                    <Border Background="#DBEAFE"
+                            CornerRadius="10"
+                            Padding="15"
+                            HorizontalAlignment="Left"
+                            MaxWidth="650">
+
+                        <TextBlock Text="Hello! Welcome to GCC SmartMall. Ask me anything about mall policies, facilities, and customer information."
+                                   FontSize="17"
+                                   TextWrapping="Wrap"
+                                   Foreground="#1E293B"/>
+                    </Border>
+
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- QUESTION INPUT -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="130"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBox x:Name="QuestionTextBox"
+                     Grid.Column="0"
+                     Height="55"
+                     FontSize="18"
+                     Padding="12"
+                     VerticalContentAlignment="Center"
+                     Text=""/>
+
+            <Button Grid.Column="1"
+                    Content="Send"
+                    Margin="12,0,0,0"
+                    Height="55"
+                    FontSize="18"
+                    FontWeight="Bold"
+                    Background="#2563EB"
+                    Foreground="White"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Click="SendButton_Click"/>
+        </Grid>
+
+    </Grid>
+</Window>
