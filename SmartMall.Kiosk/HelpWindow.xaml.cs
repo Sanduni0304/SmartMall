@@ -1,9 +1,12 @@
 ﻿
 using SmartMall.Kiosk.Services;
+using QRCoder;
 using System;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace SmartMall.Kiosk
 {
@@ -11,12 +14,71 @@ namespace SmartMall.Kiosk
     {
         private readonly HelpApi _helpApi = new HelpApi();
 
+        // Mobile React chatbot URL.
+        // Update this IP if your computer's network IP changes.
+        private const string ChatbotMobileUrl =
+            "http://172.30.212.123:5173/?mode=chatbot";
+
+
         public HelpWindow()
         {
             InitializeComponent();
+
+            // Generate the chatbot QR code when the window opens.
+            GenerateChatbotQRCode();
         }
 
-        // Add customer or AI messages to the chat area
+
+        // GENERATE CHATBOT QR CODE
+     
+        private void GenerateChatbotQRCode()
+        {
+            try
+            {
+                
+                using var generator = new QRCodeGenerator();
+
+               
+                using var qrData = generator.CreateQrCode(
+                    ChatbotMobileUrl,
+                    QRCodeGenerator.ECCLevel.Q
+                );
+
+                // Generate the QR code as PNG bytes.
+                using var qrCode = new PngByteQRCode(qrData);
+
+                byte[] pngBytes = qrCode.GetGraphic(10);
+
+                // Convert the PNG bytes into a WPF image.
+                using var stream = new MemoryStream(pngBytes);
+
+                var bitmap = new BitmapImage();
+
+                bitmap.BeginInit();
+
+                
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+
+                bitmap.StreamSource = stream;
+
+                bitmap.EndInit();
+
+                ChatbotQrImage.Source = bitmap;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Unable to generate the chatbot QR code.\n" + ex.Message,
+                    "QR Code Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error
+                );
+            }
+        }
+
+
+        // ADD CUSTOMER OR AI MESSAGE TO CHAT
+       
         private void AddChatMessage(string message, bool isUser)
         {
             Border messageBorder = new Border
@@ -49,12 +111,15 @@ namespace SmartMall.Kiosk
 
             ChatPanel.Children.Add(messageBorder);
 
-            // Automatically scroll to the latest message
             ChatScrollViewer.ScrollToEnd();
         }
 
-        // Send customer question to the AI backend
-        private async void SendButton_Click(object sender, RoutedEventArgs e)
+
+        // SEND CUSTOMER QUESTION TO AI BACKEND
+    
+        private async void SendButton_Click(
+            object sender,
+            RoutedEventArgs e)
         {
             string question = QuestionTextBox.Text.Trim();
 
@@ -68,22 +133,23 @@ namespace SmartMall.Kiosk
                 return;
             }
 
-            // Display customer question
+            // Display the customer's question.
             AddChatMessage(question, true);
 
-            // Clear input box
+        
             QuestionTextBox.Clear();
 
             try
             {
-                // Disable button while waiting for AI
+             
                 sendButton.IsEnabled = false;
                 sendButton.Content = "Thinking...";
 
-                // Get answer from AI backend
-                string answer = await _helpApi.AskQuestionAsync(question);
+                // Request an answer from the existing AI backend.
+                string answer =
+                    await _helpApi.AskQuestionAsync(question);
 
-                // Display AI response
+                // Display the AI response.
                 AddChatMessage(answer, false);
             }
             catch (Exception)
@@ -95,7 +161,7 @@ namespace SmartMall.Kiosk
             }
             finally
             {
-                // Re-enable Send button
+                // Enable the Send button again.
                 sendButton.IsEnabled = true;
                 sendButton.Content = "Send";
             }
