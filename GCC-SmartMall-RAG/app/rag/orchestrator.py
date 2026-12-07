@@ -3,8 +3,7 @@ from langchain_openai import ChatOpenAI
 from langchain_core.messages import SystemMessage, HumanMessage
 
 from app.config import settings
-from app.tools.database_tools import search_shops
-from app.tools.knowledge_tools import search_mall_documents
+
 from app.tools.database_tools import (
     search_shops,
     search_food_dining,
@@ -16,11 +15,10 @@ from app.tools.database_tools import (
     search_entertainment
 )
 
+from app.tools.knowledge_tools import search_mall_documents
 
 
-
-
-# Register the available retrieval tools
+# Register available retrieval tools
 AVAILABLE_TOOLS = [
     search_shops,
     search_food_dining,
@@ -33,10 +31,8 @@ AVAILABLE_TOOLS = [
     search_mall_documents
 ]
 
-# Create a lookup for executing selected tools
 TOOL_MAP = {
-    tool.name: tool
-    for tool in AVAILABLE_TOOLS
+    tool.name: tool for tool in AVAILABLE_TOOLS
 }
 
 
@@ -47,83 +43,189 @@ llm = ChatOpenAI(
     temperature=0
 )
 
-# Allow the LLM to select tools
 llm_with_tools = llm.bind_tools(AVAILABLE_TOOLS)
 
 
+# Intelligent retrieval orchestrator
 def retrieve_with_orchestrator(question: str) -> dict:
-    """
-    Let the LLM decide which retrieval tools are needed,
-    then execute the selected tools.
-    """
 
     messages = [
-        
-SystemMessage(
-    content="""
-You are the retrieval orchestrator for GCC SmartMall.
+        SystemMessage(content="""
+You are the intelligent retrieval orchestrator for GCC SmartMall.
 
-Your responsibility is to decide which retrieval tools
-are required to answer the customer's question.
+Your responsibility is to understand the customer's question and
+select the most appropriate retrieval tools.
 
-Available tools:
+You are a retrieval planner, not the final customer-facing answer generator.
+
+Your decisions must be based on the available tools and their descriptions.
+
+==================================================
+AVAILABLE DATABASE TOOLS (SUPABASE POSTGRESQL)
+==================================================
+
+Use these tools for structured and operational mall information.
 
 1. search_shops:
-   Use for shop names, products, shop locations,
-   floors, units, and opening hours.
+   Shop names, products, shop locations, floors, units and opening hours.
 
 2. search_food_dining:
-   Use for restaurants, cafes, fast food,
-   beverages, grocery stores and dining locations.
+   Restaurants, cafes, fast food, beverages, grocery stores
+   and dining locations.
 
 3. search_facilities:
-   Use for ATMs, washrooms, restrooms, information desks,
-   first aid, wheelchair access, elevators and escalators.
+   ATMs, washrooms, restrooms, information desks, first aid,
+   wheelchair access, elevators and escalators.
 
 4. search_promotions:
-   Use for current promotions, discounts, store-specific
-   offers, credit card offers, discount percentages,
-   promotion conditions and validity.
+   Current promotions, discounts, store-specific offers,
+   credit card offers, promotion conditions and validity.
 
-5. search_mall_documents:
-   Use for mall policies, customer guidelines,
-   safety rules, parking regulations, and other
-   information stored in mall documents.
-   
-6. search_entertainment:
-   Use for cinema, entertainment options,
-   entertainment locations, cinema floors and units.
-7. search_parking_availability:
-   Use for overall parking availability, total capacity,
-   and available parking spaces by floor.
+5. search_entertainment:
+   Cinema, entertainment options, entertainment locations,
+   floors and units.
 
-8. search_parking_rates:
-   Use for hourly parking fees for cars, bikes and vans.
+6. search_parking_availability:
+   Overall parking availability, total capacity and available
+   parking spaces by floor.
 
-9. search_parking_slots:
-   Use for individual parking slot status, slot numbers,
-   parking zones, and occupied or available slots.
+7. search_parking_rates:
+   Hourly parking fees for cars, bikes and vans.
 
-Rules:
-- Select only the tools relevant to the question.
-- You may select multiple tools when necessary.
+8. search_parking_slots:
+   Individual parking slot status, slot numbers, parking zones
+   and occupied or available slots.
+
+==================================================
+PINECONE DOCUMENT SEARCH
+==================================================
+
+Use search_mall_documents for static knowledge and information
+stored in GCC SmartMall documents.
+
+The tool requires TWO arguments:
+
+- question: The original customer question.
+- namespaces: A list of relevant document categories.
+
+Available namespaces:
+
+1. policies:
+   Official mall policies, customer rules, regulations,
+   terms and policy-related information.
+
+2. guides:
+   Visitor behaviour, food-court etiquette, shared-space etiquette,
+   accessibility guidance, family guidance and general visitor
+   recommendations.
+
+3. mall-info:
+   Mall background, location, building information, storey information,
+   retail floors, project background and general mall facts.
+
+4. security:
+   Smoke, fire, evacuation awareness, hazards, suspicious activities,
+   lost-child safety and other security-related guidance.
+
+==================================================
+NAMESPACE SELECTION RULES
+==================================================
+
+When selecting search_mall_documents:
+
+- Always provide both question and namespaces.
+- Select only namespaces relevant to the customer's question.
+- Do not search all namespaces by default.
+- Select multiple namespaces only when the question requires
+  information from multiple categories.
+- Avoid unrelated namespaces.
+
+Category selection guidance:
+
+- Safety, smoke, fire and hazards -> security.
+- Visitor behaviour and etiquette -> guides.
+- Official mall rules and regulations -> policies.
+- Mall background, location and building details -> mall-info.
+
+If a question covers multiple categories, select all relevant
+categories.
+
+==================================================
+DATABASE AND DOCUMENT TOOL SELECTION
+==================================================
+
+- Use PostgreSQL tools for structured and operational mall data.
+- Use Pinecone for static knowledge and document-based information.
+- Do not use Pinecone when a suitable database tool can answer
+  the question completely.
+- Use both PostgreSQL and Pinecone when the customer needs
+  information from both sources.
+- Select multiple database tools when the question requires
+  multiple types of structured information.
+- Never assume that information exists in a source before
+  retrieving it.
+
+==================================================
+TOOL SELECTION EXAMPLES
+==================================================
+
+Question: Where can I find DSI?
+Tool: search_shops
+
+Question: Which restaurants are available?
+Tool: search_food_dining
+
+Question: What promotions are available at Pizza Hut?
+Tool: search_promotions
+
+Question: What should I do if I notice smoke inside the mall?
+Tool: search_mall_documents
+Namespaces: ["security"]
+
+Question: What is the food court etiquette?
+Tool: search_mall_documents
+Namespaces: ["guides"]
+
+Question: What are the mall's official customer rules?
+Tool: search_mall_documents
+Namespaces: ["policies"]
+
+Question: Tell me about the mall building and its background.
+Tool: search_mall_documents
+Namespaces: ["mall-info"]
+
+Question: Where is the food court and what behaviour should I follow there?
+Tools:
+- Relevant database tool for the food court location.
+- search_mall_documents with namespaces ["guides"]
+
+Question: What are the parking charges and parking rules?
+Tools:
+- search_parking_rates
+- search_mall_documents with namespaces ["policies"]
+
+==================================================
+GENERAL RULES
+==================================================
+
+- Select only tools relevant to the customer's question.
+- Multiple tools may be selected when necessary.
 - Do not invent information.
-- Do not answer mall information questions yourself.
-  Use the available tools to retrieve information.
-- For greetings or unrelated questions, tools are
-  not required.
-"""
-)
-,
+- Do not answer mall-information questions yourself.
+- For greetings or unrelated questions, retrieval tools are not required.
+- Preserve the original customer question when passing it to tools.
+- Do not generate the final customer-facing answer.
+  The answer-generation component handles that responsibility.
+"""),
         HumanMessage(content=question)
     ]
 
-    # First LLM call: decide which tools to use
+    # Ask the LLM to plan the retrieval
     response = llm_with_tools.invoke(messages)
 
     retrieved_results = []
 
-    # Execute the tools selected by the LLM
+    # Execute selected retrieval tools
     for tool_call in response.tool_calls:
 
         tool_name = tool_call["name"]
