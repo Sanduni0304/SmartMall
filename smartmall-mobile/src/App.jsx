@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import api from "./api/axios";
 import FindYourCar from "./FindYourCar";
 import "./ShopNavigation.css";
+import Chatbot from "./Chatbot";
 
 // Floor IDs and canvas sizes match the new kiosk configuration.
 const FLOOR_MAPS = {
@@ -44,14 +45,22 @@ function splitRouteByFloor(path) {
 }
 
 export default function App() {
-  const params = new URLSearchParams(window.location.search);
 
-  // Keep the existing parking QR flow.
-  if (params.get("mode") === "find-car") {
-    return <FindYourCar />;
-  }
+    // Read query parameters from the current URL.
+    const params = new URLSearchParams(window.location.search);
 
-  return <ShopNavigation />;
+    // Open the parking information page.
+    if (params.get("mode") === "find-car") {
+        return <FindYourCar />;
+    }
+
+    // Open the AI chatbot page.
+    if (params.get("mode") === "chatbot") {
+        return <Chatbot />;
+    }
+
+    // Otherwise, display the existing navigation page.
+    return <ShopNavigation />;
 }
 
 function ShopNavigation() {
