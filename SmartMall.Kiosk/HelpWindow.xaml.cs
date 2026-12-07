@@ -1,7 +1,7 @@
-﻿
-using SmartMall.Kiosk.Services;
+﻿using SmartMall.Kiosk.Services;
 using QRCoder;
 using System;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -30,15 +30,15 @@ namespace SmartMall.Kiosk
 
 
         // GENERATE CHATBOT QR CODE
-     
+
         private void GenerateChatbotQRCode()
         {
             try
             {
-                
+
                 using var generator = new QRCodeGenerator();
 
-               
+
                 using var qrData = generator.CreateQrCode(
                     ChatbotMobileUrl,
                     QRCodeGenerator.ECCLevel.Q
@@ -56,7 +56,7 @@ namespace SmartMall.Kiosk
 
                 bitmap.BeginInit();
 
-                
+
                 bitmap.CacheOption = BitmapCacheOption.OnLoad;
 
                 bitmap.StreamSource = stream;
@@ -78,7 +78,7 @@ namespace SmartMall.Kiosk
 
 
         // ADD CUSTOMER OR AI MESSAGE TO CHAT
-       
+
         private void AddChatMessage(string message, bool isUser)
         {
             EmptyState.Visibility = Visibility.Collapsed;
@@ -149,6 +149,49 @@ namespace SmartMall.Kiosk
             ChatPanel.Children.Add(messageContainer);
 
             ChatScrollViewer.ScrollToEnd();
+        }
+
+        // Render message text into a TextBlock, preserving line breaks and
+        // turning **bold** segments into bold Runs.
+        private void FormatMessage(TextBlock textBlock, string message)
+        {
+            textBlock.Inlines.Clear();
+
+            string[] lines = message.Split('\n');
+
+            for (int i = 0; i < lines.Length; i++)
+            {
+                AppendFormattedLine(textBlock, lines[i]);
+
+                if (i < lines.Length - 1)
+                {
+                    textBlock.Inlines.Add(new LineBreak());
+                }
+            }
+        }
+
+        private void AppendFormattedLine(TextBlock textBlock, string line)
+        {
+            // Splits on "**" so that alternating segments are bold,
+            // e.g. "Hours: **9am - 9pm** daily" -> plain, bold, plain.
+            string[] parts = line.Split(new[] { "**" }, StringSplitOptions.None);
+
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (string.IsNullOrEmpty(parts[i]))
+                {
+                    continue;
+                }
+
+                Run run = new Run(parts[i]);
+
+                if (i % 2 == 1)
+                {
+                    run.FontWeight = FontWeights.Bold;
+                }
+
+                textBlock.Inlines.Add(run);
+            }
         }
 
         // Send customer question to the AI backend
