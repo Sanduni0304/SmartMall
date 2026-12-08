@@ -8,57 +8,32 @@
         Background="#F3F4F6">
 
     <Grid Margin="14">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
 
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Parking Zones -->
-        <Button Grid.Row="0" Grid.Column="0"
-                Margin="0,0,12,12"
-                Background="White"
-                BorderThickness="0"
-                Cursor="Hand"
-                Click="ParkingZones_Click">
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="🅿"
-                           FontSize="46"
-                           HorizontalAlignment="Center"/>
-                <TextBlock Text="Parking Zones"
-                           FontSize="22"
-                           FontWeight="Bold"
-                           Foreground="#0A192F"
-                           HorizontalAlignment="Center"
-                           Margin="0,12,0,8"/>
-                <TextBlock Text="View parking areas by level"
-                           FontSize="15"
-                           Foreground="#64748B"
-                           HorizontalAlignment="Center"/>
-            </StackPanel>
-        </Button>
-
         <!-- Parking Rates -->
-        <Button Grid.Row="0" Grid.Column="1"
-                Margin="12,0,0,12"
+        <Button Grid.Column="1"
+                Margin="8"
                 Background="White"
                 BorderThickness="0"
                 Cursor="Hand"
                 Click="ParkingRates_Click">
+
             <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="▤"
                            FontSize="46"
                            HorizontalAlignment="Center"/>
+
                 <TextBlock Text="Parking Rates"
                            FontSize="22"
                            FontWeight="Bold"
                            Foreground="#0A192F"
                            HorizontalAlignment="Center"
                            Margin="0,12,0,8"/>
+
                 <TextBlock Text="Check parking fees and payment info"
                            FontSize="15"
                            Foreground="#64748B"
@@ -67,22 +42,25 @@
         </Button>
 
         <!-- Find Your Car -->
-        <Button Grid.Row="1" Grid.Column="0"
-                Margin="0,0,12,0"
+        <Button Grid.Column="0"
+                Margin="8"
                 Background="White"
                 BorderThickness="0"
                 Cursor="Hand"
                 Click="FindYourCar_Click">
+
             <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="🚘"
                            FontSize="46"
                            HorizontalAlignment="Center"/>
+
                 <TextBlock Text="Find Your Car"
                            FontSize="22"
                            FontWeight="Bold"
                            Foreground="#0A192F"
                            HorizontalAlignment="Center"
                            Margin="0,12,0,8"/>
+
                 <TextBlock Text="Locate your parked vehicle"
                            FontSize="15"
                            Foreground="#64748B"
@@ -90,28 +68,5 @@
             </StackPanel>
         </Button>
 
-        <!-- Parking Map -->
-        <Button Grid.Row="1" Grid.Column="1"
-                Margin="12,0,0,0"
-                Background="White"
-                BorderThickness="0"
-                Cursor="Hand"
-                Click="ParkingMap_Click">
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="🗺"
-                           FontSize="46"
-                           HorizontalAlignment="Center"/>
-                <TextBlock Text="Parking Map"
-                           FontSize="22"
-                           FontWeight="Bold"
-                           Foreground="#0A192F"
-                           HorizontalAlignment="Center"
-                           Margin="0,12,0,8"/>
-                <TextBlock Text="View parking area map"
-                           FontSize="15"
-                           Foreground="#64748B"
-                           HorizontalAlignment="Center"/>
-            </StackPanel>
-        </Button>
     </Grid>
 </Window>
