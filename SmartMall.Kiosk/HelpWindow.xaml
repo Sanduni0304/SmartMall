@@ -1,0 +1,160 @@
+﻿<Window x:Class="SmartMall.Kiosk.HelpWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SmartMall AI Assistant"
+        Height="750"
+        Width="1000"
+        MinHeight="600"
+        MinWidth="800"
+        WindowStartupLocation="CenterScreen"
+        Background="#F8FAFC">
+
+    <Window.Resources>
+
+        <Style x:Key="SendButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="9"
+                                Padding="20,10">
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background"
+                                        Value="#1D4ED8"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid Margin="25">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- HEADER -->
+        <Border Grid.Row="0"
+                Background="#1E3A8A"
+                CornerRadius="12"
+                Padding="20">
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="SmartMall AI Assistant"
+                               FontSize="28"
+                               FontWeight="Bold"
+                               Foreground="White"/>
+
+                    <TextBlock Text="How can we help you today?"
+                               FontSize="16"
+                               Foreground="#DBEAFE"
+                               Margin="0,5,0,0"/>
+                </StackPanel>
+
+                <!-- QR code linking to the mobile chatbot -->
+                <Border Grid.Column="1"
+                        Background="White"
+                        CornerRadius="8"
+                        Padding="6"
+                        Margin="12,0,0,0">
+                    <Image x:Name="ChatbotQrImage"
+                           Width="90"
+                           Height="90"
+                           Stretch="Uniform"/>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- CHAT AREA -->
+        <Border Grid.Row="1"
+                Background="White"
+                BorderBrush="#E2E8F0"
+                BorderThickness="1"
+                CornerRadius="12"
+                Margin="0,20,0,20"
+                Padding="20">
+
+            <ScrollViewer x:Name="ChatScrollViewer"
+                          VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="ChatPanel">
+
+                    <!-- Shown until the first message is sent; hidden in AddChatMessage -->
+                    <Border x:Name="EmptyState"
+                            Background="#DBEAFE"
+                            CornerRadius="10"
+                            Padding="15"
+                            HorizontalAlignment="Left"
+                            MaxWidth="650">
+
+                        <TextBlock Text="Hello! Welcome to GCC SmartMall."
+                                   FontSize="17"
+                                   TextWrapping="Wrap"
+                                   Foreground="#1E293B"/>
+                    </Border>
+
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- QUESTION INPUT -->
+        <Grid Grid.Row="2">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="110"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    Background="White"
+                    BorderBrush="#CBD5E1"
+                    BorderThickness="1"
+                    CornerRadius="9">
+
+                <TextBox x:Name="QuestionTextBox"
+                         BorderThickness="0"
+                         Background="Transparent"
+                         FontSize="16"
+                         Padding="14,10"
+                         VerticalContentAlignment="Center"
+                         AcceptsReturn="False"/>
+
+            </Border>
+
+            <Button x:Name="SendButton"
+                    Grid.Column="1"
+                    Content="Send"
+                    Margin="12,0,0,0"
+                    Height="50"
+                    Style="{StaticResource SendButtonStyle}"
+                    Click="SendButton_Click"/>
+
+        </Grid>
+
+    </Grid>
+
+</Window>

@@ -20,7 +20,7 @@ namespace SmartMall.API
     {
         policy.WithOrigins(
             "http://localhost:5173",
-            "http://172.28.183.123:5173"
+            "http://172.30.212.123:5173"
         )
         .AllowAnyHeader()
         .AllowAnyMethod();
@@ -45,7 +45,7 @@ namespace SmartMall.API
                             errorCodesToAdd: null);
                     }));
             builder.Services.AddScoped<SearchService>();
-
+            builder.Services.AddHttpClient();
             var app = builder.Build();
 
             if (app.Environment.IsDevelopment())

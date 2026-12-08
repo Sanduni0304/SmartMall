@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using SmartMall.API.DTOs;
 using SmartMall.API.Services;
 
@@ -17,17 +18,29 @@ public class SearchController : ControllerBase
 
     // GET /api/search?q=pizza
     // GET /api/search?q=pizza&category=Food
-    // category: Shop | Food | Entertainment | Facility | Parking (optional)
     [HttpGet]
     public async Task<ActionResult<List<SearchResultDto>>> Get(
         [FromQuery] string? q,
         [FromQuery] string? category = null)
     {
-        // Ignore empty or 1-letter searches
         if (string.IsNullOrWhiteSpace(q) || q.Trim().Length < 2)
             return Ok(new List<SearchResultDto>());
 
         var results = await _searchService.SearchAsync(q, category);
+
         return Ok(results);
+    }
+
+    // GET /api/search/suggestions?q=mo
+    [HttpGet("suggestions")]
+    public async Task<ActionResult<List<SearchSuggestionDto>>> GetSuggestions(
+        [FromQuery] string? q)
+    {
+        if (string.IsNullOrWhiteSpace(q) || q.Trim().Length < 2)
+            return Ok(new List<SearchSuggestionDto>());
+
+        var suggestions = await _searchService.GetSuggestionsAsync(q);
+
+        return Ok(suggestions);
     }
 }

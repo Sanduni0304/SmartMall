@@ -9,7 +9,7 @@ namespace SmartMall.API.Data
 
         public DbSet<Floor> Floors { get; set; }
         public DbSet<Shop> Shops { get; set; }
-        public DbSet<EntertainmentModel> Entertainment { get; set; }//add entertainment
+        public DbSet<EntertainmentModel> Entertainment { get; set; }
 
         public DbSet<Category> Categories { get; set; }
         public DbSet<Facility> Facilities { get; set; }
