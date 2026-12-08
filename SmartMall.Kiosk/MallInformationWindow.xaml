@@ -177,7 +177,7 @@
                                            Foreground="#102A43"
                                            Margin="0,0,0,5"/>
 
-                                <TextBlock Text="Gall City Center"
+                                <TextBlock Text="Galle City Center"
                                            FontSize="18"
                                            Foreground="#64748B"/>
 
@@ -228,7 +228,7 @@
                                            FontSize="18"
                                            Foreground="#64748B"/>
 
-                                <TextBlock Text="10:00 AM – 10:00 PM"
+                                <TextBlock Text="9:30 AM – 9:00 PM"
                                            FontSize="18"
                                            Foreground="#64748B"/>
 
@@ -298,7 +298,7 @@
         CornerRadius="15"
         ClipToBounds="True">
 
-                    <Image Source="/SmartMall.Kiosk;component/Images/mall_interior.jpeg"
+                    <Image Source="/SmartMall.Kiosk;component/Assests/Mallinfo/gcc2.jpg"
        Stretch="UniformToFill"/>
 
                 </Border>

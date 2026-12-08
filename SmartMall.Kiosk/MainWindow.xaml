@@ -344,7 +344,8 @@
                     <RowDefinition Height="2*"/>
                 </Grid.RowDefinitions>
 
-                <Image Source="/Images/smartmall_1.png"
+                <!-- Top Hero Image Placeholder -->
+                <Image Source="/Assests/Mallinfo/mall2.jpeg"
                        Stretch="UniformToFill"
                        HorizontalAlignment="Stretch"
                        VerticalAlignment="Stretch"/>
@@ -379,9 +380,8 @@
                         </StackPanel>
                     </Border>
 
-                    <Image Source="/Images/smartmall_2.png"
-                           Stretch="UniformToFill"
-                           Grid.Column="1"/>
+                    <Image Source="/Assests/Mallinfo/mall1.jpeg"
+                           Stretch="UniformToFill" Grid.Column="1"/>
                 </Grid>
             </Grid>
         </Grid>
