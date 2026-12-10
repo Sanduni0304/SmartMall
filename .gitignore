@@ -361,3 +361,15 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# React Admin Panel build output
+/smartmall-admin/dist/
+/smartmall-admin/dist-ssr/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Local secrets
+secrets.json
