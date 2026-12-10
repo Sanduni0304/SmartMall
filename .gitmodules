@@ -1,0 +1,3 @@
+[submodule "ANPR/ANPR-Plate-Reader-Final"]
+	path = ANPR/ANPR-Plate-Reader-Final
+	url = https://github.com/pramithapreethimal-design/ANPR-Plate-Reader.git

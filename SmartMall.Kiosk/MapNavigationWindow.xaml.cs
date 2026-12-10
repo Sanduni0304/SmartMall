@@ -174,7 +174,7 @@ namespace SmartMall.Kiosk
         // ---------------- QR code ----------------
         private void GenerateQRCode(string targetName, int targetNodeId)
         {
-            string mobileAppUrl = "http://172.30.212.123:5173/";
+            string mobileAppUrl = "http://10.19.46.1:5173/";
 
             string payloadUrl =
                 $"{mobileAppUrl}?startNode={_kioskNodeId}" +
