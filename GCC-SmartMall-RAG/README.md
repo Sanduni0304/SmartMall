@@ -66,3 +66,6 @@ http://127.0.0.1:8000/docs
 ## Project
 
 **GCC SmartMall – AI Customer Assistant**
+
+## testing
+http://localhost:8000/docs
