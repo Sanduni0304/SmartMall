@@ -1,5 +1,4 @@
-
-from plate_parser import match_plate
+from plate_parser import match_plate_from_rows
 
 
 class VehicleMatcher:
@@ -45,6 +44,7 @@ class VehicleMatcher:
 
             candidates = [{
                 "plate": detected_plate,
+                "rows": reading.get("rows", []),
                 "method": reading.get("method", "fallback")
             }]
 
@@ -52,8 +52,16 @@ class VehicleMatcher:
 
             candidate_plate = candidate.get("plate", "")
 
-            result = match_plate(
-                candidate_plate,
+            # Row data lets the matcher require an EXACT digit
+            # match while still tolerating OCR noise on the
+            # letters/prefix row. Falls back to whole-string
+            # matching automatically if rows aren't usable.
+            candidate_rows = candidate.get("rows") or (
+                [candidate_plate] if candidate_plate else []
+            )
+
+            result = match_plate_from_rows(
+                candidate_rows,
                 target_plate
             )
 

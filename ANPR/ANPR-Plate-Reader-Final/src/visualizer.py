@@ -1,4 +1,3 @@
-
 import cv2
 
 from config import CAMERA_ID, CAMERA_ZONE
@@ -121,6 +120,63 @@ class Visualizer:
             (20, 92),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.45,
+            (255, 255, 255),
+            1
+        )
+
+        return frame
+
+    def draw_not_found(self, frame, target_plate):
+        """
+        Draws an end-of-search banner shown when the vehicle was
+        never confirmed during the session. Shown briefly on the
+        last camera frame before the window closes.
+        """
+
+        cv2.rectangle(
+            frame,
+            (10, 10),
+            (660, 140),
+            (0, 0, 180),
+            -1
+        )
+
+        cv2.putText(
+            frame,
+            f"Target: {target_plate}",
+            (20, 35),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.65,
+            (255, 255, 255),
+            2
+        )
+
+        cv2.putText(
+            frame,
+            "VEHICLE NOT FOUND",
+            (20, 65),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.65,
+            (255, 255, 255),
+            2
+        )
+
+        cv2.putText(
+            frame,
+            "Please try again, or check with the security",
+            (20, 95),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.5,
+            (255, 255, 255),
+            1
+        )
+
+        cv2.putText(
+            frame,
+            "officer at the parking area.",
+            (20, 120),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.5,
             (255, 255, 255),
             1
         )

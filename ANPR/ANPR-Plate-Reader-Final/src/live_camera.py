@@ -1,5 +1,7 @@
 import time
 
+import cv2
+
 from concurrent.futures import ThreadPoolExecutor
 
 import app as anpr
@@ -175,6 +177,16 @@ def main():
 
     vehicle_found = False
 
+    # Stays True for the rest of the session once the vehicle
+    # has been confirmed even once, so a later vote drop can't
+    # make the end-of-search "not found" message show up
+    # after it was actually found.
+    vehicle_ever_found = False
+
+    # Last frame drawn, kept so a "not found" banner can be
+    # shown on it if the search ends without a confirmed match.
+    last_frame = None
+
     match_message_printed = False
 
     # Matched bounding boxes from the completed OCR batch.
@@ -327,6 +339,7 @@ def main():
                         print("==============================\n")
 
                         match_message_printed = True
+                        vehicle_ever_found = True
 
                     if not vehicle_found:
 
@@ -389,6 +402,8 @@ def main():
                 vehicle_found
             )
 
+            last_frame = frame
+
             visualizer.show(frame)
 
             # ----------------------------------
@@ -412,6 +427,33 @@ def main():
     finally:
 
         print("\nStopping vehicle search...")
+
+        # ----------------------------------
+        # VEHICLE NOT FOUND
+        # ----------------------------------
+
+        if not vehicle_ever_found:
+
+            print("\n==============================")
+            print(" VEHICLE NOT FOUND")
+            print("==============================")
+
+            print("Sorry, we could not find your vehicle.")
+            print("Please try again, or go to the parking")
+            print("area and check with the security officer.")
+
+            print("==============================\n")
+
+            if last_frame is not None:
+
+                not_found_frame = visualizer.draw_not_found(
+                    last_frame,
+                    target_plate
+                )
+
+                visualizer.show(not_found_frame)
+
+                cv2.waitKey(3000)
 
         # Stop camera first.
         if camera_started:

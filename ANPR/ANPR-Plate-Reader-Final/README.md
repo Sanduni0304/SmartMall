@@ -158,7 +158,6 @@ names: ['license_plate']
 print("custom_data.yaml created")
 
 # ====================================================================================================================
-
 # SmartMall — Find My Car (ANPR Plate Reader)
 
 Automatic Number Plate Recognition (ANPR) module for SmartMall's **Find My
@@ -253,23 +252,46 @@ searching.
 
 ## Matching logic
 
-Each OCR reading is normalized (uppercase, alphanumeric only) and checked
-against the target plate in this order:
+**Core rule: the digits always have to match exactly.** The registration
+number is what makes a vehicle unique — a plate that's "close" to the
+target (e.g. `3286` vs `3287`) is a **different vehicle**, not an OCR
+mistake, and must never be treated as a match no matter how close it
+looks character-by-character. An earlier version of this matcher used
+generic edit-distance fuzzy matching and that's exactly the bug it had:
+it once matched a real `CBO3286` plate against a `CBO3287` target,
+because edit distance treats "1 digit different" the same as "1 OCR
+misread" — it is not the same thing.
+
+Each OCR reading is checked against the target plate in this order:
 
 1. **Exact match** — normalized strings are identical.
 2. **Reversed-letter-pair correction** — for 8-character plates following
    the province-code pattern (e.g. OCR reads `QLSP9904` but the correct
    order is `SPQL9904`), only applied when the rearranged prefix is a
    known Sri Lankan province code.
-3. **Fuzzy match** — if neither exact check passes, the candidate with
-   the smallest Levenshtein edit distance to the target is accepted if
-   that distance is within `max_distance` (default 2). This covers
-   common OCR noise: a dropped/added/misread character.
+3. **Row-aware digit-exact matching** (`match_plate_from_rows`,
+   preferred) — uses the OCR's row structure (e.g. `['SPND5', '4957']`)
+   rather than the flattened string. If the target splits cleanly into
+   letters + digits (e.g. `SPND` + `4957`) and OCR's last row is purely
+   digits, that row **must equal the target's digits exactly** — zero
+   tolerance. Only the letters/prefix row is compared tolerantly
+   (confusable-character swaps, or one stray extra/missing character —
+   the common case where an OCR artifact lands on the letters row
+   instead of the digits row). This is what safely recovers noisy reads
+   like `SPND5 | 4957` for a `SPND4957` target, without ever accepting a
+   genuinely different plate.
+4. **Confusable-character fallback** (`match_plate`, used when row data
+   isn't usable or the target doesn't split cleanly) — same length
+   required, and only accepts differences that are genuine OCR
+   look-alikes: `0↔O`, `1↔I`, `5↔S`, `8↔B`, `2↔Z`, `6↔G`. A real
+   different digit (`6` vs `7`, `3` vs `8`, etc.) is **not** in this
+   list and is correctly rejected.
 
-A single fuzzy match on one frame is **not** enough to confirm a
+A single match on one frame is still **not** enough to confirm a
 vehicle — `MatchTracker` requires `REQUIRED_MATCHES` matching frames
 within the last `VOTE_WINDOW` frames before "VEHICLE FOUND" is shown.
-This is what keeps a stray fuzzy hit from confirming the wrong car.
+This is a second layer of safety on top of the matching rules above, not
+a replacement for them.
 
 ## Known limitations
 
@@ -279,10 +301,14 @@ This is what keeps a stray fuzzy hit from confirming the wrong car.
 - **Two-line plates** (province/series on top, number below) are
   supported via row arrangement in `ocr_engine.py`, but very close or
   overlapping rows can still be merged incorrectly.
-- **Exact-length fuzzy matches are currently allowed to differ in
-  length** (e.g. a correct plate with one extra trailing OCR artifact
-  can still match at distance 1). Worth tightening if false positives
-  show up with two similarly-numbered plates in frame.
+- **Letters/prefix tolerance is still a judgment call.** Two different
+  vehicles could theoretically share the same digits with a different
+  province/series prefix (e.g. `SPND4957` vs `WPND4957`), and the
+  tolerant prefix matching could in rare cases blur that distinction if
+  OCR is reading the prefix very badly. Digits are protected with zero
+  tolerance; the prefix is not, by design, since OCR noise is far more
+  common there — but this is worth keeping in mind for high-stakes
+  deployments.
 - Single camera, single target plate per run — no multi-vehicle search
   queue yet.
 
@@ -292,5 +318,3 @@ Set the debug interval/count in `config.py` (`DEBUG_SAVE_INTERVAL`,
 `MAX_DEBUG_IMAGES`). Saved crops and per-method OCR input images land in
 the folder configured by `DEBUG_FOLDER`, printed at startup. Use these to
 see exactly what EasyOCR was fed when a reading looks wrong.
-
-
