@@ -1,41 +1,23 @@
-
-import cv2
 import time
-import sys
-from pathlib import Path
-from collections import Counter, deque
+
 from concurrent.futures import ThreadPoolExecutor
 
 import app as anpr
 
-
-# ==========================================
-# CAMERA SETTINGS
-# ==========================================
-
-CAMERA_INDEX = 1  # 0 = laptop camera, 1 = USB webcam
-
-CAMERA_WIDTH = 640
-CAMERA_HEIGHT = 480
-
-# ==========================================
-# YOLO SETTINGS
-# ==========================================
-
-CONFIDENCE = 0.25
-IOU_THRESHOLD = 0.50
-IMAGE_SIZE = 416
-
-# ==========================================
-# OCR SETTINGS
-# ==========================================
-
-OCR_INTERVAL = 0.3
-
-VOTE_WINDOW = 5
-REQUIRED_VOTES = 3
-
-DUPLICATE_COOLDOWN = 5
+from camera import Camera
+from config import (
+    CAMERA_ID,
+    CAMERA_ZONE,
+    OCR_INTERVAL,
+    REQUIRED_MATCHES,
+    VOTE_WINDOW
+)
+from debug_logger import DebugLogger
+from detector import PlateDetector
+from ocr_engine import OCREngine
+from vehicle_matcher import VehicleMatcher
+from tracking import MatchTracker
+from visualizer import Visualizer
 
 
 # ==========================================
@@ -48,7 +30,7 @@ def initialize_anpr():
 
     model = anpr.load_model()
 
-    print("YOLO model loaded successfully!")
+    print("YOLO model loaded!")
 
     print("\nLoading EasyOCR...")
 
@@ -57,277 +39,196 @@ def initialize_anpr():
         gpu=anpr.USE_GPU
     )
 
-    print("EasyOCR loaded successfully!")
+    print("EasyOCR loaded!")
 
     return model, reader
 
 
 # ==========================================
-# INITIALIZE USB CAMERA
+# PROCESS DETECTED PLATES
 # ==========================================
 
-def initialize_camera():
+def process_detected_plates(detections, ocr_engine):
 
-    print("\nConnecting to USB camera...")
-
-    camera = cv2.VideoCapture(CAMERA_INDEX, cv2.CAP_DSHOW)
-
-    if not camera.isOpened():
-        raise RuntimeError(
-            "Camera could not be opened. Check CAMERA_INDEX."
-        )
-
-    camera.set(cv2.CAP_PROP_FRAME_WIDTH, CAMERA_WIDTH)
-    camera.set(cv2.CAP_PROP_FRAME_HEIGHT, CAMERA_HEIGHT)
-
-    # Reduce camera buffering where supported
-    camera.set(cv2.CAP_PROP_BUFFERSIZE, 1)
-
-    print("USB camera connected successfully!")
-
-    return camera
-
-
-# ==========================================
-# YOLO PLATE DETECTION
-# ==========================================
-
-def detect_plates(frame, model):
-
-    detections = []
-
-    results = model.predict(
-        source=frame,
-        conf=CONFIDENCE,
-        iou=IOU_THRESHOLD,
-        imgsz=IMAGE_SIZE,
-        verbose=False
-    )
-
-    for result in results:
-
-        if result.boxes is None:
-            continue
-
-        for box in result.boxes:
-
-            x1, y1, x2, y2 = map(
-                int,
-                box.xyxy[0].tolist()
-            )
-
-            confidence = float(box.conf[0])
-
-            height, width = frame.shape[:2]
-
-            x1 = max(0, x1)
-            y1 = max(0, y1)
-            x2 = min(width, x2)
-            y2 = min(height, y2)
-
-            if x2 <= x1 or y2 <= y1:
-                continue
-
-            cropped = frame[y1:y2, x1:x2].copy()
-
-            if cropped.size == 0:
-                continue
-
-            detections.append({
-                "box": (x1, y1, x2, y2),
-                "crop": cropped,
-                "confidence": confidence,
-                "area": (x2 - x1) * (y2 - y1)
-            })
-
-    # Process the largest plate first
-    detections.sort(
-        key=lambda item: item["area"],
-        reverse=True
-    )
-
-    return detections
-
-
-# ==========================================
-# FAST OCR
-# ==========================================
-
-def fast_live_ocr(cropped, reader):
-
-    try:
-
-        enhanced, binary, scale = anpr.enhance_plate_fast(
-            cropped
-        )
-
-        # First attempt: one fast OCR read
-        results = reader.readtext(
-            enhanced,
-            detail=0,
-            paragraph=False,
-            min_size=5,
-            allowlist="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-        )
-
-        text = " ".join(results).strip()
-
-        cleaned = anpr.clean_plate_text(text)
-
-        if cleaned and cleaned != "UNKNOWN":
-            return cleaned
-
-        # Fallback: use your original OCR function
-        fallback_result = anpr.read_plate_fast(
-            cropped,
-            reader
-        )
-
-        if isinstance(fallback_result, tuple):
-            fallback_result = fallback_result[0]
-
-        if fallback_result:
-            cleaned = anpr.clean_plate_text(
-                str(fallback_result)
-            )
-
-            if cleaned and cleaned != "UNKNOWN":
-                return cleaned
-
-        return "UNKNOWN"
-
-    except Exception as error:
-
-        print("OCR error:", error)
-
-        return "UNKNOWN"
-
-
-# ==========================================
-# STABLE PLATE DETECTION
-# ==========================================
-
-def get_stable_plate(recent_reads):
-
-    valid_reads = [
-        plate for plate in recent_reads
-        if plate and plate != "UNKNOWN"
-    ]
-
-    if not valid_reads:
-        return None
-
-    counts = Counter(valid_reads)
-
-    plate, votes = counts.most_common(1)[0]
-
-    if votes >= REQUIRED_VOTES:
-        return plate
-
-    return None
-
-
-# ==========================================
-# DRAW DETECTION RESULTS
-# ==========================================
-
-def draw_results(frame, detections, stable_plate):
+    readings = []
 
     for detection in detections:
 
-        x1, y1, x2, y2 = detection["box"]
-
-        confidence = detection["confidence"]
-
-        if stable_plate:
-            color = (0, 255, 0)
-        else:
-            color = (0, 165, 255)
-
-        cv2.rectangle(
-            frame,
-            (x1, y1),
-            (x2, y2),
-            color,
-            2
+        result = ocr_engine.read_plate(
+            detection["crop"],
+            detection["debug_id"],
+            detection["debug_saved"]
         )
 
-        label = f"Plate: {confidence:.2f}"
+        readings.append({
 
-        cv2.putText(
-            frame,
-            label,
-            (x1, max(y1 - 10, 20)),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.6,
-            color,
-            2
-        )
+            "box": detection["box"],
 
-    if stable_plate:
+            **result
 
-        cv2.rectangle(
-            frame,
-            (10, 10),
-            (450, 60),
-            (0, 120, 0),
-            -1
-        )
+        })
 
-        cv2.putText(
-            frame,
-            f"READING: {stable_plate}",
-            (20, 45),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.9,
-            (255, 255, 255),
-            2
-        )
-
-    return frame
+    return readings
 
 
 # ==========================================
-# MAIN APPLICATION
+# DISPLAY OCR INFORMATION
+# ==========================================
+
+def print_ocr_result(reading):
+
+    if not reading["plate"]:
+        return
+
+    print("\n------------------------------")
+
+    print("OCR RAW:", reading["raw"])
+
+    print("OCR RESULT:", reading["plate"])
+
+    print("OCR ROWS:", reading["rows"])
+
+    print(
+        "OCR CONFIDENCE:",
+        round(reading["confidence"], 3)
+    )
+
+    print("OCR METHOD:", reading["method"])
+
+    for candidate in reading["candidates"]:
+
+        print(
+            "  Candidate:",
+            candidate["plate"],
+            "| Rows:",
+            candidate["rows"],
+            "| Confidence:",
+            round(candidate["confidence"], 3),
+            "| Method:",
+            candidate["method"]
+        )
+
+
+# ==========================================
+# MAIN SEARCH APPLICATION
 # ==========================================
 
 def main():
 
+    entered_plate = input(
+        "\nEnter vehicle number to search: "
+    )
+
+    matcher = VehicleMatcher()
+
+    target_plate = matcher.normalize_plate(entered_plate)
+
+    if not target_plate:
+        print("Invalid vehicle number.")
+        return
+
+    target_info = matcher.parse_vehicle_number(target_plate)
+
+    print("\nVehicle search started.")
+    print("Full registration:", target_plate)
+    print("Matching: COMPLETE REGISTRATION")
+
+    print("\nPlate layout support:")
+    print("Single-line: Left to right")
+    print("Two-line: Top row followed by bottom row")
+
+    # --------------------------------------
+    # INITIALIZE COMPONENTS
+    # --------------------------------------
+
+    print("\nInitializing ANPR components...")
+
     model, reader = initialize_anpr()
 
-    camera = initialize_camera()
+    debug_logger = DebugLogger()
 
-    # Background OCR executor
-    ocr_executor = ThreadPoolExecutor(
+    camera = Camera()
+
+    detector = PlateDetector(
+        model,
+        debug_logger
+    )
+
+    ocr_engine = OCREngine(
+        reader,
+        debug_logger
+    )
+
+    tracker = MatchTracker()
+
+    visualizer = Visualizer()
+
+    executor = ThreadPoolExecutor(
         max_workers=1
     )
 
+    camera_started = False
+
     ocr_future = None
 
-    recent_reads = deque(
-        maxlen=VOTE_WINDOW
-    )
-
     last_ocr_time = 0
-    last_printed_plate = None
-    last_print_time = 0
 
-    stable_plate = None
+    vehicle_found = False
+
+    match_message_printed = False
+
+    # Matched bounding boxes from the completed OCR batch.
+    matched_boxes = set()
 
     print("\n===================================")
-    print(" SMARTMALL - LIVE ANPR SYSTEM")
+    print(" SMARTMALL FIND MY CAR")
     print("===================================")
-    print("Press Q to exit.\n")
+
+    print("Target:", target_plate)
+
+    print("Camera:", CAMERA_ID)
+
+    print("Zone:", CAMERA_ZONE)
+
+    print("Matching: COMPLETE REGISTRATION")
+
+    print(
+        "Match confirmation:",
+        REQUIRED_MATCHES,
+        "of",
+        VOTE_WINDOW
+    )
+
+    print(
+        "\nDebug folder:",
+        debug_logger.get_debug_folder()
+    )
+
+    print("\nPress Q to stop searching.\n")
 
     try:
+
+        camera.start()
+
+        camera_started = True
+
+        # ==================================
+        # MAIN CAMERA LOOP
+        # ==================================
 
         while True:
 
             success, frame = camera.read()
 
             if not success:
-                print("Unable to read camera frame.")
-                break
+
+                print(
+                    "Camera frame unavailable. Retrying..."
+                )
+
+                time.sleep(0.1)
+
+                continue
 
             current_time = time.time()
 
@@ -335,41 +236,115 @@ def main():
             # YOLO DETECTION
             # ----------------------------------
 
-            detections = detect_plates(
-                frame,
-                model
-            )
+            detections = detector.detect(frame)
 
             # ----------------------------------
-            # CHECK COMPLETED OCR TASK
+            # PROCESS COMPLETED OCR
             # ----------------------------------
 
-            if ocr_future is not None and ocr_future.done():
+            if (
+                ocr_future is not None
+                and ocr_future.done()
+            ):
 
                 try:
 
-                    plate_text = ocr_future.result()
+                    readings = ocr_future.result()
 
-                    if plate_text and plate_text != "UNKNOWN":
+                    batch_matched = False
 
-                        print("OCR Reading:", plate_text)
+                    matched_boxes = set()
 
-                        recent_reads.append(plate_text)
+                    for reading in readings:
 
-                    else:
+                        print_ocr_result(reading)
 
-                        recent_reads.append("UNKNOWN")
+                        detected_plate = reading["plate"]
+
+                        if not detected_plate:
+                            continue
+
+                        match_result = matcher.match(
+                            reading,
+                            target_plate
+                        )
+
+                        if match_result["matched"]:
+
+                            batch_matched = True
+
+                            matched_boxes.add(
+                                reading["box"]
+                            )
+
+                        elif matcher.check_partial_match(
+                            detected_plate,
+                            target_info
+                        ):
+
+                            print(
+                                "Partial match only - not confirmed."
+                            )
+
+                        else:
+
+                            print(
+                                "Not an exact vehicle match."
+                            )
+
+                    # One vote per completed OCR batch.
+                    vote_result = tracker.add_vote(
+                        batch_matched
+                    )
+
+                    vehicle_found = vote_result["vehicle_found"]
+
+                    print(
+                        f"Match votes: "
+                        f"{vote_result['match_count']}/"
+                        f"{vote_result['vote_window']}"
+                    )
+
+                    # ----------------------------------
+                    # VEHICLE CONFIRMATION
+                    # ----------------------------------
+
+                    if (
+                        vehicle_found
+                        and not match_message_printed
+                    ):
+
+                        print("\n==============================")
+                        print(" VEHICLE FOUND!")
+                        print("==============================")
+
+                        print("Number:", target_plate)
+
+                        print("Camera:", CAMERA_ID)
+
+                        print("Zone:", CAMERA_ZONE)
+
+                        print("==============================\n")
+
+                        match_message_printed = True
+
+                    if not vehicle_found:
+
+                        match_message_printed = False
 
                 except Exception as error:
 
-                    print("OCR task error:", error)
+                    print(
+                        "OCR processing error:",
+                        error
+                    )
 
-                    recent_reads.append("UNKNOWN")
+                finally:
 
-                ocr_future = None
+                    ocr_future = None
 
             # ----------------------------------
-            # SUBMIT NEW OCR TASK
+            # START NEW OCR BATCH
             # ----------------------------------
 
             if (
@@ -378,88 +353,89 @@ def main():
                 and current_time - last_ocr_time >= OCR_INTERVAL
             ):
 
-                # Select the largest detected plate
-                plate_crop = detections[0]["crop"].copy()
+                detection_copies = []
 
-                ocr_future = ocr_executor.submit(
-                    fast_live_ocr,
-                    plate_crop,
-                    reader
+                for detection in detections:
+
+                    detection_copies.append({
+
+                        "crop": detection["crop"].copy(),
+
+                        "box": detection["box"],
+
+                        "debug_id": detection["debug_id"],
+
+                        "debug_saved": detection["debug_saved"]
+
+                    })
+
+                ocr_future = executor.submit(
+                    process_detected_plates,
+                    detection_copies,
+                    ocr_engine
                 )
 
                 last_ocr_time = current_time
 
             # ----------------------------------
-            # STABLE PLATE VOTING
+            # DRAW RESULTS
             # ----------------------------------
 
-            new_stable_plate = get_stable_plate(
-                recent_reads
-            )
-
-            if new_stable_plate:
-                stable_plate = new_stable_plate
-            else:
-                stable_plate = None
-
-            # ----------------------------------
-            # PRINT CONFIRMED READING
-            # ----------------------------------
-
-            if stable_plate:
-
-                if (
-                    stable_plate != last_printed_plate
-                    or current_time - last_print_time >= DUPLICATE_COOLDOWN
-                ):
-
-                    print("\n==============================")
-                    print(" PLATE READING STABLE")
-                    print("==============================")
-                    print("Number:", stable_plate)
-                    print("==============================\n")
-
-                    last_printed_plate = stable_plate
-                    last_print_time = current_time
-
-            # ----------------------------------
-            # DISPLAY CAMERA
-            # ----------------------------------
-
-            frame = draw_results(
+            frame = visualizer.draw_results(
                 frame,
                 detections,
-                stable_plate
+                matched_boxes,
+                target_plate,
+                vehicle_found
             )
 
-            cv2.imshow(
-                "SmartMall - Live ANPR",
-                frame
-            )
+            visualizer.show(frame)
 
             # ----------------------------------
             # EXIT
             # ----------------------------------
 
-            key = cv2.waitKey(1) & 0xFF
+            if visualizer.should_exit():
 
-            if key == ord("q"):
                 break
+
+    except KeyboardInterrupt:
+
+        print("\nSearch interrupted by user.")
+
+    except Exception as error:
+
+        print("\nApplication error:", error)
+
+        raise
 
     finally:
 
-        print("\nClosing ANPR system...")
+        print("\nStopping vehicle search...")
 
-        camera.release()
+        # Stop camera first.
+        if camera_started:
+            camera.release()
 
-        cv2.destroyAllWindows()
+        visualizer.close()
 
-        ocr_executor.shutdown(
-            wait=False,
+        # Wait for any active OCR task to finish safely.
+        executor.shutdown(
+            wait=True,
             cancel_futures=True
         )
 
-        print("ANPR system stopped.")
+        print("Search stopped.")
+
+        print(
+            "Debug images saved:",
+            debug_logger.get_image_count()
+        )
+
+        print(
+            "Debug folder:",
+            debug_logger.get_debug_folder()
+        )
 
 
 # ==========================================
@@ -467,4 +443,5 @@ def main():
 # ==========================================
 
 if __name__ == "__main__":
+
     main()
