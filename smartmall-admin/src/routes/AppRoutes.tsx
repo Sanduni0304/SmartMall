@@ -8,11 +8,15 @@ import {
 import LoginPage from "../pages/auth/LoginPage";
 import TestDashboard from "../pages/shared/TestDashboard";
 
+import TechnicalDashboard from "../pages/technical/TechnicalDashboard";
+
 import ProtectedRoute from "./ProtectedRoute";
 import RoleRoute from "./RoleRoute";
 
 import { useAuth } from "../hooks/useAuth";
 import { ROLE_DASHBOARDS } from "../constants/roles";
+
+
 
 function LoginRoute() {
 
@@ -116,8 +120,8 @@ export default function AppRoutes() {
 
           <Route
             path="/technical/dashboard"
-            element={<TestDashboard />}
-          />
+            element={<TechnicalDashboard />}
+          />  
 
         </Route>
 
