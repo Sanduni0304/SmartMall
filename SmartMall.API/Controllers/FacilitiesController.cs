@@ -1,8 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using SmartMall.API.Data;
 using SmartMall.API.DTOs;
-using SmartMall.API.Models;
+using SmartMall.API.Services;
 
 namespace SmartMall.API.Controllers
 {
@@ -10,130 +10,148 @@ namespace SmartMall.API.Controllers
     [ApiController]
     public class FacilitiesController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly FacilityService _facilityService;
 
-        public FacilitiesController(AppDbContext context)
+        public FacilitiesController(
+            FacilityService facilityService)
         {
-            _context = context;
+            _facilityService = facilityService;
         }
 
         // GET: api/Facilities
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<FacilityDTO>>> GetFacilities()
-        {
-            var facilities = await _context.Facilities
-                .Include(f => f.Floor)
-                .Include(f => f.MapNode)   // 1. INCLUDE MAPNODES
-                .Select(f => new FacilityDTO
-                {
-                    Id = f.Id,
-                    Name = f.Name,
-                    LocationText = f.LocationText,
-                    Description = f.Description,
-                    IconUrl = f.IconUrl,
-                    OpenTime = f.OpenTime,
-                    CloseTime = f.CloseTime,
-                    HotlineNumber = f.HotlineNumber,
-                    FloorId = f.FloorId,
 
-                    // 2. MAP COORDINATES FROM MAPNODE
-                    MapNodeId = f.MapNodeId,
-                    MapX = f.MapNode != null ? f.MapNode.X : 0,
-                    MapY = f.MapNode != null ? f.MapNode.Y : 0
-                })
-                .ToListAsync();
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<ActionResult<IEnumerable<FacilityDTO>>>
+            GetFacilities()
+        {
+            var facilities =
+                await _facilityService.GetAllAsync();
 
             return Ok(facilities);
         }
 
         // GET: api/Facilities/5
+
         [HttpGet("{id}")]
-        public async Task<ActionResult<FacilityDTO>> GetFacility(int id)
+        [AllowAnonymous]
+        public async Task<ActionResult<FacilityDTO>>
+            GetFacility(int id)
         {
-            var facility = await _context.Facilities
-                .Include(f => f.Floor)
-                .Include(f => f.MapNode)   // 1. INCLUDE MAPNODES
-                .FirstOrDefaultAsync(f => f.Id == id);
+            var facility =
+                await _facilityService.GetByIdAsync(id);
 
-            if (facility == null) return NotFound();
-
-            return Ok(new FacilityDTO
+            if (facility == null)
             {
-                Id = facility.Id,
-                Name = facility.Name,
-                LocationText = facility.LocationText,
-                Description = facility.Description,
-                IconUrl = facility.IconUrl,
-                OpenTime = facility.OpenTime,
-                CloseTime = facility.CloseTime,
-                HotlineNumber = facility.HotlineNumber,
-                FloorId = facility.FloorId,
+                return NotFound(new
+                {
+                    message = "Facility not found."
+                });
+            }
 
-                // 2. MAP COORDINATES FROM MAPNODE
-                MapNodeId = facility.MapNodeId,
-                MapX = facility.MapNode != null ? facility.MapNode.X : 0,
-                MapY = facility.MapNode != null ? facility.MapNode.Y : 0
-            });
+            return Ok(facility);
         }
 
         // POST: api/Facilities
+
         [HttpPost]
-        public async Task<ActionResult<FacilityDTO>> CreateFacility(FacilityDTO facilityDto)
+        [Authorize(Roles = "Manager")]
+        public async Task<ActionResult<FacilityDTO>>
+            CreateFacility(CreateFacilityDTO dto)
         {
-            var facility = new Facility
+            var validationError =
+                await _facilityService.ValidateAsync(dto);
+
+            if (validationError != null)
             {
-                Name = facilityDto.Name,
-                LocationText = facilityDto.LocationText,
-                Description = facilityDto.Description,
-                IconUrl = facilityDto.IconUrl,
-                OpenTime = facilityDto.OpenTime,
-                CloseTime = facilityDto.CloseTime,
-                HotlineNumber = facilityDto.HotlineNumber,
-                FloorId = facilityDto.FloorId,
-                MapNodeId = facilityDto.MapNodeId   // ADDED MAPNODEID
-            };
+                return BadRequest(new
+                {
+                    message = validationError
+                });
+            }
 
-            _context.Facilities.Add(facility);
-            await _context.SaveChangesAsync();
+            var facility =
+                await _facilityService.CreateAsync(dto);
 
-            facilityDto.Id = facility.Id;
-
-            return CreatedAtAction(nameof(GetFacility), new { id = facility.Id }, facilityDto);
+            return CreatedAtAction(
+                nameof(GetFacility),
+                new { id = facility.Id },
+                facility);
         }
 
         // PUT: api/Facilities/5
+
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateFacility(int id, FacilityDTO facilityDto)
+        [Authorize(Roles = "Manager")]
+        public async Task<IActionResult> UpdateFacility(
+            int id,
+            UpdateFacilityDTO dto)
         {
-            if (id != facilityDto.Id) return BadRequest();
+            var existingFacility =
+                await _facilityService.GetByIdAsync(id);
 
-            var facility = await _context.Facilities.FindAsync(id);
-            if (facility == null) return NotFound();
+            if (existingFacility == null)
+            {
+                return NotFound(new
+                {
+                    message = "Facility not found."
+                });
+            }
 
-            facility.Name = facilityDto.Name;
-            facility.LocationText = facilityDto.LocationText;
-            facility.Description = facilityDto.Description;
-            facility.IconUrl = facilityDto.IconUrl;
-            facility.OpenTime = facilityDto.OpenTime;
-            facility.CloseTime = facilityDto.CloseTime;
-            facility.HotlineNumber = facilityDto.HotlineNumber;
-            facility.FloorId = facilityDto.FloorId;
-            facility.MapNodeId = facilityDto.MapNodeId;   // ADDED MAPNODEID
+            var validationError =
+                await _facilityService.ValidateAsync(dto, id);
 
-            await _context.SaveChangesAsync();
+            if (validationError != null)
+            {
+                return BadRequest(new
+                {
+                    message = validationError
+                });
+            }
+
+            var updatedFacility =
+                await _facilityService.UpdateAsync(id, dto);
+
+            if (updatedFacility == null)
+            {
+                return NotFound(new
+                {
+                    message = "Facility not found."
+                });
+            }
+
             return NoContent();
         }
 
         // DELETE: api/Facilities/5
+
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Manager")]
         public async Task<IActionResult> DeleteFacility(int id)
         {
-            var facility = await _context.Facilities.FindAsync(id);
-            if (facility == null) return NotFound();
+            try
+            {
+                var deleted =
+                    await _facilityService.DeleteAsync(id);
 
-            _context.Facilities.Remove(facility);
-            await _context.SaveChangesAsync();
-            return NoContent();
+                if (!deleted)
+                {
+                    return NotFound(new
+                    {
+                        message = "Facility not found."
+                    });
+                }
+
+                return NoContent();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(new
+                {
+                    message =
+                        "Unable to delete this facility. Check related records."
+                });
+            }
         }
     }
 }

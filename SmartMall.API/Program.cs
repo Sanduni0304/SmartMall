@@ -145,6 +145,14 @@ namespace SmartMall.API
             builder.Services.AddScoped<TokenService>();
             builder.Services.AddScoped<AuthService>();
             builder.Services.AddScoped<AdminUserService>();
+            builder.Services.AddScoped<DashboardService>();
+            builder.Services.AddScoped<CategoryService>();
+            builder.Services.AddScoped<ShopService>();
+            builder.Services.AddScoped<FoodDiningService>();
+            builder.Services.AddScoped<EntertainmentService>();
+            builder.Services.AddScoped<FacilityService>();
+            // Image Storage Service
+            builder.Services.AddHttpClient<ImageStorageService>();
 
             // JWT Authentication Configuration
 
