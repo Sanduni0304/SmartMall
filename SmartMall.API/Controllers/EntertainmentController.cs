@@ -1,11 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using SmartMall.API.Data;
 using SmartMall.API.DTOs;
-using SmartMall.API.Models;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using SmartMall.API.Services;
 
 namespace SmartMall.API.Controllers
 {
@@ -13,139 +10,179 @@ namespace SmartMall.API.Controllers
     [ApiController]
     public class EntertainmentController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly EntertainmentService
+            _entertainmentService;
 
-        public EntertainmentController(AppDbContext context)
+        public EntertainmentController(
+            EntertainmentService entertainmentService)
         {
-            _context = context;
+            _entertainmentService = entertainmentService;
         }
+
+        // GET: api/Entertainment
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<EntertainmentDTO>>> GetEntertainment()
+        [AllowAnonymous]
+        public async Task<ActionResult<IEnumerable<EntertainmentDTO>>>
+            GetEntertainment()
         {
-            var list = await _context.Entertainment
-                .Include(e => e.Category)
-                .Include(e => e.Floor)
-                .Include(e => e.MapNode) // 1. INCLUDE THE MAPNODES TABLE
-                .ToListAsync();
+            var entertainment =
+                await _entertainmentService.GetAllAsync();
 
-            var dtoList = list.Select(e => new EntertainmentDTO
-            {
-                Id = e.Id,
-                Name = e.Name,
-                Description = e.Description,
-                ImageUrl = e.ImageUrl,
-                UnitNumber = e.UnitNumber ?? string.Empty,
-                OpenTime = e.OpenTime,
-                CloseTime = e.CloseTime,
-                Hotline = e.Hotline,
-                FloorId = e.FloorId ?? 0,
-                CategoryId = e.CategoryId ?? 0,
-
-                CategoryName = e.Category?.Name ?? "Uncategorized",
-                // Fixed the formatting here so it compiles cleanly
-                LocationText = e.Floor != null ? $"{e.Floor.Name} - {e.UnitNumber}" : (e.UnitNumber ?? string.Empty),
-
-                // 2. MAP THE COORDINATES
-                MapNodeId = e.MapNodeId,
-                MapX = e.MapNode != null ? e.MapNode.X : 0,
-                MapY = e.MapNode != null ? e.MapNode.Y : 0
-            }).ToList();
-
-            return Ok(dtoList);
+            return Ok(entertainment);
         }
+
+        // GET: api/Entertainment/5
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<EntertainmentDTO>> GetEntertainment(int id)
+        [AllowAnonymous]
+        public async Task<ActionResult<EntertainmentDTO>>
+            GetEntertainment(int id)
         {
-            var item = await _context.Entertainment
-                .Include(e => e.Category)
-                .Include(e => e.Floor)
-                .Include(e => e.MapNode)
-                .FirstOrDefaultAsync(e => e.Id == id);
+            var entertainment =
+                await _entertainmentService.GetByIdAsync(id);
 
-            if (item == null) return NotFound();
-
-            return Ok(new EntertainmentDTO
+            if (entertainment == null)
             {
-                Id = item.Id,
-                Name = item.Name,
-                Description = item.Description,
-                ImageUrl = item.ImageUrl,
-                UnitNumber = item.UnitNumber ?? string.Empty,
-                OpenTime = item.OpenTime,
-                CloseTime = item.CloseTime,
-                Hotline = item.Hotline,
-                FloorId = item.FloorId ?? 0,
-                CategoryId = item.CategoryId ?? 0,
+                return NotFound(new
+                {
+                    message = "Entertainment venue not found."
+                });
+            }
 
-                CategoryName = item.Category?.Name ?? "Uncategorized",
-                // Fixed formatting here as well
-                LocationText = item.Floor != null ? $"{item.Floor.Name} - {item.UnitNumber}" : (item.UnitNumber ?? string.Empty),
-
-                MapNodeId = item.MapNodeId,
-                MapX = item.MapNode != null ? item.MapNode.X : 0,
-                MapY = item.MapNode != null ? item.MapNode.Y : 0
-            });
+            return Ok(entertainment);
         }
+
+        // POST: api/Entertainment
 
         [HttpPost]
-        public async Task<ActionResult<EntertainmentDTO>> PostEntertainment(EntertainmentDTO dto)
+        [Authorize(Roles = "Manager")]
+        public async Task<ActionResult<EntertainmentDTO>>
+            PostEntertainment(CreateEntertainmentDTO dto)
         {
-            var item = new EntertainmentModel
+            var validationError =
+                await _entertainmentService.ValidateAsync(dto);
+
+            if (validationError != null)
             {
-                Name = dto.Name,
-                Description = dto.Description,
-                ImageUrl = dto.ImageUrl,
-                UnitNumber = dto.UnitNumber,
-                OpenTime = dto.OpenTime,
-                CloseTime = dto.CloseTime,
-                Hotline = dto.Hotline,
-                FloorId = dto.FloorId,
-                CategoryId = dto.CategoryId,
-                MapNodeId = dto.MapNodeId
-            };
+                return BadRequest(new
+                {
+                    message = validationError
+                });
+            }
 
-            _context.Entertainment.Add(item);
-            await _context.SaveChangesAsync();
+            var entertainment =
+                await _entertainmentService.CreateAsync(dto);
 
-            dto.Id = item.Id;
-
-            return CreatedAtAction(nameof(GetEntertainment), new { id = item.Id }, dto);
+            return CreatedAtAction(
+                nameof(GetEntertainment),
+                new { id = entertainment.Id },
+                entertainment);
         }
+
+        // PUT: api/Entertainment/5
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateEntertainment(int id, EntertainmentDTO dto)
+        [Authorize(Roles = "Manager")]
+        public async Task<IActionResult> UpdateEntertainment(
+            int id,
+            UpdateEntertainmentDTO dto)
         {
-            if (id != dto.Id) return BadRequest();
+            var existingEntertainment =
+                await _entertainmentService.GetByIdAsync(id);
 
-            var item = await _context.Entertainment.FindAsync(id);
-            if (item == null) return NotFound();
+            if (existingEntertainment == null)
+            {
+                return NotFound(new
+                {
+                    message = "Entertainment venue not found."
+                });
+            }
 
-            item.Name = dto.Name;
-            item.Description = dto.Description;
-            item.ImageUrl = dto.ImageUrl;
-            item.UnitNumber = dto.UnitNumber;
-            item.OpenTime = dto.OpenTime;
-            item.CloseTime = dto.CloseTime;
-            item.Hotline = dto.Hotline;
-            item.FloorId = dto.FloorId;
-            item.CategoryId = dto.CategoryId;
-            item.MapNodeId = dto.MapNodeId;
+            var validationError =
+                await _entertainmentService.ValidateAsync(
+                    dto,
+                    id);
 
-            await _context.SaveChangesAsync();
+            if (validationError != null)
+            {
+                return BadRequest(new
+                {
+                    message = validationError
+                });
+            }
+
+            var updatedEntertainment =
+                await _entertainmentService.UpdateAsync(
+                    id,
+                    dto);
+
+            if (updatedEntertainment == null)
+            {
+                return NotFound(new
+                {
+                    message = "Entertainment venue not found."
+                });
+            }
+
             return NoContent();
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteEntertainment(int id)
-        {
-            var item = await _context.Entertainment.FindAsync(id);
-            if (item == null) return NotFound();
+        // DELETE: api/Entertainment/5
 
-            _context.Entertainment.Remove(item);
-            await _context.SaveChangesAsync();
-            return NoContent();
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "Manager")]
+        public async Task<IActionResult>
+            DeleteEntertainment(int id)
+        {
+            var existingEntertainment =
+                await _entertainmentService.GetByIdAsync(id);
+
+            if (existingEntertainment == null)
+            {
+                return NotFound(new
+                {
+                    message = "Entertainment venue not found."
+                });
+            }
+
+            var hasPromotions =
+                await _entertainmentService
+                    .HasPromotionsAsync(id);
+
+            if (hasPromotions)
+            {
+                return Conflict(new
+                {
+                    message =
+                        "Cannot delete this entertainment venue because it has related promotions."
+                });
+            }
+
+            try
+            {
+                var deleted =
+                    await _entertainmentService.DeleteAsync(id);
+
+                if (!deleted)
+                {
+                    return NotFound(new
+                    {
+                        message =
+                            "Entertainment venue not found."
+                    });
+                }
+
+                return NoContent();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(new
+                {
+                    message =
+                        "Unable to delete this entertainment venue. Check related records."
+                });
+            }
         }
     }
 }

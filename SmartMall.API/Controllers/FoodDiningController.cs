@@ -1,11 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using SmartMall.API.Data;
 using SmartMall.API.DTOs;
-using SmartMall.API.Models;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using SmartMall.API.Services;
 
 namespace SmartMall.API.Controllers
 {
@@ -13,142 +10,177 @@ namespace SmartMall.API.Controllers
     [ApiController]
     public class FoodDiningController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly FoodDiningService _foodDiningService;
 
-        public FoodDiningController(AppDbContext context)
+        public FoodDiningController(
+            FoodDiningService foodDiningService)
         {
-            _context = context;
+            _foodDiningService = foodDiningService;
         }
 
         // GET: api/FoodDining
+
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<FoodDiningDTO>>> GetFoodDiningStores()
+        [AllowAnonymous]
+        public async Task<ActionResult<IEnumerable<FoodDiningDTO>>>
+            GetFoodDiningStores()
         {
-            var dtoList = await _context.FoodDining
-                .Include(f => f.Category)
-                .Include(f => f.Floor)
-                .Include(f => f.MapNode) // 1. INCLUDE THE MAPNODES TABLE
-                .Select(f => new FoodDiningDTO
-                {
-                    Id = f.Id,
-                    Name = f.Name,
-                    Description = f.Description,
-                    ImageUrl = f.ImageUrl,
-                    UnitNumber = f.UnitNumber,
-                    OpenTime = f.OpenTime,
-                    CloseTime = f.CloseTime,
-                    HotlineNumber = f.HotlineNumber,
-                    FloorId = f.FloorId,
-                    CategoryId = f.CategoryId,
+            var foodOutlets =
+                await _foodDiningService.GetAllAsync();
 
-                    CategoryName = f.Category != null ? f.Category.Name : "",
-                    LocationText = f.Floor != null ? $"{f.Floor.Name} - {f.UnitNumber}" : f.UnitNumber,
-
-                    // 2. MAP THE COORDINATES
-                    MapNodeId = f.MapNodeId,
-                    MapX = f.MapNode != null ? f.MapNode.X : 0,
-                    MapY = f.MapNode != null ? f.MapNode.Y : 0
-                })
-                .ToListAsync();
-
-            return Ok(dtoList);
+            return Ok(foodOutlets);
         }
 
         // GET: api/FoodDining/5
+
         [HttpGet("{id}")]
-        public async Task<ActionResult<FoodDiningDTO>> GetFoodDiningStore(int id)
+        [AllowAnonymous]
+        public async Task<ActionResult<FoodDiningDTO>>
+            GetFoodDiningStore(int id)
         {
-            var foodStore = await _context.FoodDining
-                .Include(f => f.Category)
-                .Include(f => f.Floor)
-                .Include(f => f.MapNode) // 1. INCLUDE THE MAPNODES TABLE
-                .FirstOrDefaultAsync(f => f.Id == id);
+            var foodOutlet =
+                await _foodDiningService.GetByIdAsync(id);
 
-            if (foodStore == null) return NotFound();
-
-            return Ok(new FoodDiningDTO
+            if (foodOutlet == null)
             {
-                Id = foodStore.Id,
-                Name = foodStore.Name,
-                Description = foodStore.Description,
-                ImageUrl = foodStore.ImageUrl,
-                UnitNumber = foodStore.UnitNumber,
-                OpenTime = foodStore.OpenTime,
-                CloseTime = foodStore.CloseTime,
-                HotlineNumber = foodStore.HotlineNumber,
-                FloorId = foodStore.FloorId,
-                CategoryId = foodStore.CategoryId,
+                return NotFound(new
+                {
+                    message = "Food outlet not found."
+                });
+            }
 
-                CategoryName = foodStore.Category != null ? foodStore.Category.Name : "",
-                LocationText = foodStore.Floor != null ? $"{foodStore.Floor.Name} - {foodStore.UnitNumber}" : foodStore.UnitNumber,
-
-                // 2. MAP THE COORDINATES
-                MapNodeId = foodStore.MapNodeId,
-                MapX = foodStore.MapNode != null ? foodStore.MapNode.X : 0,
-                MapY = foodStore.MapNode != null ? foodStore.MapNode.Y : 0
-            });
+            return Ok(foodOutlet);
         }
 
         // POST: api/FoodDining
+
         [HttpPost]
-        public async Task<ActionResult<FoodDiningDTO>> PostFoodDiningStore(FoodDiningDTO dto)
+        [Authorize(Roles = "Manager")]
+        public async Task<ActionResult<FoodDiningDTO>>
+            PostFoodDiningStore(CreateFoodDiningDTO dto)
         {
-            var foodStore = new FoodDining
+            var validationError =
+                await _foodDiningService.ValidateAsync(dto);
+
+            if (validationError != null)
             {
-                Name = dto.Name,
-                Description = dto.Description,
-                ImageUrl = dto.ImageUrl,
-                UnitNumber = dto.UnitNumber,
-                OpenTime = dto.OpenTime,
-                CloseTime = dto.CloseTime,
-                HotlineNumber = dto.HotlineNumber,
-                FloorId = dto.FloorId,
-                CategoryId = dto.CategoryId,
-                MapNodeId = dto.MapNodeId // ADDED MAPNODEID
-            };
+                return BadRequest(new
+                {
+                    message = validationError
+                });
+            }
 
-            _context.FoodDining.Add(foodStore);
-            await _context.SaveChangesAsync();
+            var foodOutlet =
+                await _foodDiningService.CreateAsync(dto);
 
-            dto.Id = foodStore.Id;
-
-            return CreatedAtAction(nameof(GetFoodDiningStore), new { id = foodStore.Id }, dto);
+            return CreatedAtAction(
+                nameof(GetFoodDiningStore),
+                new { id = foodOutlet.Id },
+                foodOutlet);
         }
 
         // PUT: api/FoodDining/5
+
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateFoodDiningStore(int id, FoodDiningDTO dto)
+        [Authorize(Roles = "Manager")]
+        public async Task<IActionResult>
+            UpdateFoodDiningStore(
+                int id,
+                UpdateFoodDiningDTO dto)
         {
-            if (id != dto.Id) return BadRequest();
+            var existingFoodOutlet =
+                await _foodDiningService.GetByIdAsync(id);
 
-            var foodStore = await _context.FoodDining.FindAsync(id);
-            if (foodStore == null) return NotFound();
+            if (existingFoodOutlet == null)
+            {
+                return NotFound(new
+                {
+                    message = "Food outlet not found."
+                });
+            }
 
-            foodStore.Name = dto.Name;
-            foodStore.Description = dto.Description;
-            foodStore.ImageUrl = dto.ImageUrl;
-            foodStore.UnitNumber = dto.UnitNumber;
-            foodStore.OpenTime = dto.OpenTime;
-            foodStore.CloseTime = dto.CloseTime;
-            foodStore.HotlineNumber = dto.HotlineNumber;
-            foodStore.FloorId = dto.FloorId;
-            foodStore.CategoryId = dto.CategoryId;
-            foodStore.MapNodeId = dto.MapNodeId; // ADDED MAPNODEID
+            var validationError =
+                await _foodDiningService.ValidateAsync(
+                    dto,
+                    id);
 
-            await _context.SaveChangesAsync();
+            if (validationError != null)
+            {
+                return BadRequest(new
+                {
+                    message = validationError
+                });
+            }
+
+            var updatedFoodOutlet =
+                await _foodDiningService.UpdateAsync(
+                    id,
+                    dto);
+
+            if (updatedFoodOutlet == null)
+            {
+                return NotFound(new
+                {
+                    message = "Food outlet not found."
+                });
+            }
+
             return NoContent();
         }
 
         // DELETE: api/FoodDining/5
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteFoodDiningStore(int id)
-        {
-            var foodStore = await _context.FoodDining.FindAsync(id);
-            if (foodStore == null) return NotFound();
 
-            _context.FoodDining.Remove(foodStore);
-            await _context.SaveChangesAsync();
-            return NoContent();
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "Manager")]
+        public async Task<IActionResult>
+            DeleteFoodDiningStore(int id)
+        {
+            var existingFoodOutlet =
+                await _foodDiningService.GetByIdAsync(id);
+
+            if (existingFoodOutlet == null)
+            {
+                return NotFound(new
+                {
+                    message = "Food outlet not found."
+                });
+            }
+
+            var hasPromotions =
+                await _foodDiningService.HasPromotionsAsync(id);
+
+            if (hasPromotions)
+            {
+                return Conflict(new
+                {
+                    message =
+                        "Cannot delete this food outlet because it has related promotions."
+                });
+            }
+
+            try
+            {
+                var deleted =
+                    await _foodDiningService.DeleteAsync(id);
+
+                if (!deleted)
+                {
+                    return NotFound(new
+                    {
+                        message = "Food outlet not found."
+                    });
+                }
+
+                return NoContent();
+            }
+            catch (DbUpdateException)
+            {
+                return Conflict(new
+                {
+                    message =
+                        "Unable to delete this food outlet. Check related records."
+                });
+            }
         }
     }
 }

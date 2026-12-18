@@ -1,8 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using SmartMall.API.Data;
 using SmartMall.API.DTOs;
-using SmartMall.API.Models;
+using SmartMall.API.Services;
+using Npgsql;
 
 namespace SmartMall.API.Controllers
 {
@@ -10,144 +11,174 @@ namespace SmartMall.API.Controllers
     [ApiController]
     public class ShopsController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly ShopService _shopService;
 
-        public ShopsController(AppDbContext context)
+        public ShopsController(ShopService shopService)
         {
-            _context = context;
+            _shopService = shopService;
         }
 
         // GET: api/Shops
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<ShopDTO>>> GetShops()
+        [AllowAnonymous]
+        public async Task<ActionResult<List<ShopDTO>>>
+            GetShops()
         {
-            var shops = await _context.Shops
-                .Include(s => s.Category)
-                .Include(s => s.Floor)
-                .Include(s => s.MapNode) 
-                .Select(s => new ShopDTO
-                {
-                    Id = s.Id,
-                    Name = s.Name,
-                    Description = s.Description,
-                    ImageUrl = s.ImageUrl,
-                    UnitNumber = s.UnitNumber,
-                    FloorId = s.FloorId,
-                    CategoryId = s.CategoryId,
-
-                    OpenTime = s.OpenTime,
-                    CloseTime = s.CloseTime,
-                    HotlineNumber = s.HotlineNumber,
-
-                    CategoryName = s.Category != null ? s.Category.Name : "Uncategorized",
-                    LocationText = $"Level {s.FloorId} - {s.UnitNumber}",
-
-                    // 2. MAP THE COORDINATES TO THE DTO
-                    MapNodeId = s.MapNodeId,
-                    MapX = s.MapNode != null ? s.MapNode.X : 0,
-                    MapY = s.MapNode != null ? s.MapNode.Y : 0
-                })
-                .ToListAsync();
+            var shops = await _shopService.GetAllAsync();
 
             return Ok(shops);
         }
 
         // GET: api/Shops/5
-        [HttpGet("{id}")]
-        public async Task<ActionResult<ShopDTO>> GetShop(int id)
+        [HttpGet("{id:int}")]
+        [AllowAnonymous]
+        public async Task<ActionResult<ShopDTO>>
+            GetShop(int id)
         {
-            var shop = await _context.Shops
-                .Include(s => s.Category)
-                .Include(s => s.Floor)
-                .Include(s => s.MapNode)  
-                .FirstOrDefaultAsync(s => s.Id == id);
+            var shop = await _shopService.GetByIdAsync(id);
 
-            if (shop == null) return NotFound();
-
-            return Ok(new ShopDTO
+            if (shop == null)
             {
-                Id = shop.Id,
-                Name = shop.Name,
-                Description = shop.Description,
-                ImageUrl = shop.ImageUrl,
-                UnitNumber = shop.UnitNumber,
-                FloorId = shop.FloorId,
-                CategoryId = shop.CategoryId,
+                return NotFound(new
+                {
+                    message = "Shop not found."
+                });
+            }
 
-                OpenTime = shop.OpenTime,
-                CloseTime = shop.CloseTime,
-                HotlineNumber = shop.HotlineNumber,
-
-                CategoryName = shop.Category != null ? shop.Category.Name : "Uncategorized",
-                LocationText = $"Level {shop.FloorId} - {shop.UnitNumber}",
-
-                // 2. MAP THE COORDINATES TO THE DTO
-                MapNodeId = shop.MapNodeId,
-                MapX = shop.MapNode != null ? shop.MapNode.X : 0,
-                MapY = shop.MapNode != null ? shop.MapNode.Y : 0
-            });
+            return Ok(shop);
         }
 
         // POST: api/Shops
         [HttpPost]
-        public async Task<ActionResult<ShopDTO>> CreateShop(ShopDTO shopDto)
+        [Authorize(Roles = "Manager")]
+        public async Task<ActionResult<ShopDTO>>
+            CreateShop(CreateShopDTO dto)
         {
-            var shop = new Shop
+            var validationError =
+                await _shopService.ValidateAsync(dto);
+
+            if (validationError != null)
             {
-                Name = shopDto.Name,
-                Description = shopDto.Description,
-                ImageUrl = shopDto.ImageUrl,
-                UnitNumber = shopDto.UnitNumber,
-                FloorId = shopDto.FloorId,
-                CategoryId = shopDto.CategoryId,
-                OpenTime = shopDto.OpenTime,
-                CloseTime = shopDto.CloseTime,
-                HotlineNumber = shopDto.HotlineNumber,
-                MapNodeId = shopDto.MapNodeId 
-            };
+                return BadRequest(new
+                {
+                    message = validationError
+                });
+            }
 
-            _context.Shops.Add(shop);
-            await _context.SaveChangesAsync();
+            var shop = await _shopService.CreateAsync(dto);
 
-            shopDto.Id = shop.Id;
-
-            return CreatedAtAction(nameof(GetShop), new { id = shop.Id }, shopDto);
+            return CreatedAtAction(
+                nameof(GetShop),
+                new { id = shop.Id },
+                shop
+            );
         }
 
         // PUT: api/Shops/5
-        [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateShop(int id, ShopDTO shopDto)
+        [HttpPut("{id:int}")]
+        [Authorize(Roles = "Manager")]
+        public async Task<IActionResult>
+            UpdateShop(int id, UpdateShopDTO dto)
         {
-            if (id != shopDto.Id) return BadRequest();
+            if (dto.Id.HasValue && dto.Id.Value != id)
+            {
+                return BadRequest(new
+                {
+                    message = "Shop ID does not match."
+                });
+            }
 
-            var shop = await _context.Shops.FindAsync(id);
-            if (shop == null) return NotFound();
+            var existingShop =
+                await _shopService.GetByIdAsync(id);
 
-            shop.Name = shopDto.Name;
-            shop.Description = shopDto.Description;
-            shop.ImageUrl = shopDto.ImageUrl;
-            shop.UnitNumber = shopDto.UnitNumber;
-            shop.FloorId = shopDto.FloorId;
-            shop.CategoryId = shopDto.CategoryId;
-            shop.OpenTime = shopDto.OpenTime;
-            shop.CloseTime = shopDto.CloseTime;
-            shop.HotlineNumber = shopDto.HotlineNumber;
-            shop.MapNodeId = shopDto.MapNodeId; 
+            if (existingShop == null)
+            {
+                return NotFound(new
+                {
+                    message = "Shop not found."
+                });
+            }
 
-            await _context.SaveChangesAsync();
+            var validationError =
+                await _shopService.ValidateAsync(dto, id);
+
+            if (validationError != null)
+            {
+                return BadRequest(new
+                {
+                    message = validationError
+                });
+            }
+
+            var shop =
+                await _shopService.UpdateAsync(id, dto);
+
+            if (shop == null)
+            {
+                return NotFound(new
+                {
+                    message = "Shop not found."
+                });
+            }
+
             return NoContent();
         }
 
         // DELETE: api/Shops/5
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteShop(int id)
+        [HttpDelete("{id:int}")]
+        [Authorize(Roles = "Manager")]
+        public async Task<IActionResult>
+            DeleteShop(int id)
         {
-            var shop = await _context.Shops.FindAsync(id);
-            if (shop == null) return NotFound();
+            var shop = await _shopService.GetByIdAsync(id);
 
-            _context.Shops.Remove(shop);
-            await _context.SaveChangesAsync();
-            return NoContent();
+            if (shop == null)
+            {
+                return NotFound(new
+                {
+                    message = "Shop not found."
+                });
+            }
+
+            // Prevent deleting shops with promotions
+            var hasPromotions =
+                await _shopService.HasPromotionsAsync(id);
+
+            if (hasPromotions)
+            {
+                return Conflict(new
+                {
+                    message =
+                        "Cannot delete this shop because it has associated promotions."
+                });
+            }
+
+            try
+            {
+                var deleted =
+                    await _shopService.DeleteAsync(id);
+
+                if (!deleted)
+                {
+                    return NotFound(new
+                    {
+                        message = "Shop not found."
+                    });
+                }
+
+                return NoContent();
+            }
+            catch (DbUpdateException ex)
+                when (ex.InnerException is PostgresException pg &&
+                      pg.SqlState ==
+                      PostgresErrorCodes.ForeignKeyViolation)
+            {
+                return Conflict(new
+                {
+                    message =
+                        "Cannot delete this shop because other records reference it."
+                });
+            }
         }
     }
 }

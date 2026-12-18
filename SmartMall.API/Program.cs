@@ -29,7 +29,8 @@ namespace SmartMall.API
             "http://localhost:5173",
             "http://172.30.212.123:5173",
              "http://localhost:5175",
-            "http://10.19.46.1:5173"
+            "http://10.19.46.1:5173",
+            "http://10.155.106.1:5173"
         )
         .AllowAnyHeader()
         .AllowAnyMethod();
@@ -145,6 +146,14 @@ namespace SmartMall.API
             builder.Services.AddScoped<TokenService>();
             builder.Services.AddScoped<AuthService>();
             builder.Services.AddScoped<AdminUserService>();
+            builder.Services.AddScoped<DashboardService>();
+            builder.Services.AddScoped<CategoryService>();
+            builder.Services.AddScoped<ShopService>();
+            builder.Services.AddScoped<FoodDiningService>();
+            builder.Services.AddScoped<EntertainmentService>();
+            builder.Services.AddScoped<FacilityService>();
+            // Image Storage Service
+            builder.Services.AddHttpClient<ImageStorageService>();
 
             // JWT Authentication Configuration
 
